@@ -1,0 +1,216 @@
+{
+  "chainId": "31337",
+  "contract": "0x00000000000000000000000000000000000c0de0",
+  "cases": [
+    {
+      "lock": {
+        "buyer": "0xf03f2399a13e1248d22a3ab72850d71ebd5145bb",
+        "miner": "0xf9a9028dc1fcbdf09643c27a3de32c2e2f7be62d",
+        "amount": "1000",
+        "ttlSec": "60",
+        "minPassBps": 7000,
+        "queryHash": "0xb8dd8d5e4aa1a2d94aa45e653a2e266915b002dc9c60b75df4d272e9d232d47e",
+        "salt": "0x8cc74bc5d62bedb562d9db744f675f6f17511d1fbda67060d97d6aba346dc904"
+      },
+      "receipt": {
+        "lockId": "0xfcd413921ebfefadb08fd880afc8509d0f818287bf8275c32d9da2ca71a97310",
+        "queryHash": "0xb8dd8d5e4aa1a2d94aa45e653a2e266915b002dc9c60b75df4d272e9d232d47e",
+        "responseHash": "0x2f35720117a07586dbb17790d46fca82928da523922eb2e01c425bbd2e5db9cf",
+        "telegraphSignalHash": "0xfa2b87109b65d4590b95b7f996053bb217c57136c1b55dad7d7f126e32b668f2",
+        "scoreBps": 9000
+      },
+      "lockId": "0xfcd413921ebfefadb08fd880afc8509d0f818287bf8275c32d9da2ca71a97310",
+      "openDigest": "0x2d6988a9d824e2c1037d16b937ce86d9b6f23bca94e4b9f82c4a4a2c48a3b62a",
+      "receiptDigest": "0x538a0b48ad01cee08ad49806db56e49136dcc870b9034c91f4fb8dc57bcbdaa5"
+    },
+    {
+      "lock": {
+        "buyer": "0x62d8e2d3d0c906c706dbffd2aebf495476c1c99f",
+        "miner": "0xa259ce8ce3bf8105dd2bf3fe43ddb5c4b3c4eb92",
+        "amount": "1001",
+        "ttlSec": "61",
+        "minPassBps": 7001,
+        "queryHash": "0xd8c81f37f1c1083b73e56cc377d6bb0fcea2fbab1ff8a55a6cbea056b789a528",
+        "salt": "0xad7b6b88034155f1e86d31a54d7723ede2183a6538ecab39ce7a7144ff280fcd"
+      },
+      "receipt": {
+        "lockId": "0x4cf8c68e9ec5a29208a8395c16330a26bafb37bcfebc531013902669706c5ef2",
+        "queryHash": "0xd8c81f37f1c1083b73e56cc377d6bb0fcea2fbab1ff8a55a6cbea056b789a528",
+        "responseHash": "0xbcda5cfaba0b3529d09a9a36edb715958ee1041e9c0e24383390f9379c31d556",
+        "telegraphSignalHash": "0xbb153266b585de2614cbad805bf398724e8c0efe49456ed8a424e19adb314dee",
+        "scoreBps": 9001
+      },
+      "lockId": "0x4cf8c68e9ec5a29208a8395c16330a26bafb37bcfebc531013902669706c5ef2",
+      "openDigest": "0x77e80528ea69723d3abe11c29e9fbffda22cce087c1f6c36589fc3741f431c67",
+      "receiptDigest": "0x423c10c0de4c527419064f1b91d2314ff93eb194b77da021320ec3a8193bd3d7"
+    },
+    {
+      "lock": {
+        "buyer": "0x2ef19e516d50f23069484b3150f4c1e437a6f47a",
+        "miner": "0xe7723de2427984723829a4476601a8bb93589924",
+        "amount": "1002",
+        "ttlSec": "62",
+        "minPassBps": 7002,
+        "queryHash": "0x0e0c32009d4bd022550e5f2588303d99429bb87e6a747341c5f39970455a5ffe",
+        "salt": "0x7a5d8e65825a57020baadf484c031482b39cf6302a3ddf29cb80f1652561193b"
+      },
+      "receipt": {
+        "lockId": "0x8e4876e7b7c6f205c11887ffe7a04b6aa91e0877f5389a0c2363d52363ce90e1",
+        "queryHash": "0x0e0c32009d4bd022550e5f2588303d99429bb87e6a747341c5f39970455a5ffe",
+        "responseHash": "0xd17c1a7d2cb19afb0004fad819bdde905037be3b27822335be0615bcc43430f5",
+        "telegraphSignalHash": "0x6c72f2b2aa62917bc29134171eae7c41a3bb2b242f57dc6bc140444aeba9c9e6",
+        "scoreBps": 9002
+      },
+      "lockId": "0x8e4876e7b7c6f205c11887ffe7a04b6aa91e0877f5389a0c2363d52363ce90e1",
+      "openDigest": "0xa24d946cc344e4bef21eb266b3aaa16e1b651b94334928cbd340861ff16234aa",
+      "receiptDigest": "0x529146cbdfd07c70c81a523e847ab14c2571f8e8ebf5baad880ebf42281ffbbb"
+    },
+    {
+      "lock": {
+        "buyer": "0xb83f92c7f43b383841503d1a97705874cf18593e",
+        "miner": "0x0f8b86aac520b102ac9d0b5db922480076392592",
+        "amount": "1003",
+        "ttlSec": "63",
+        "minPassBps": 7003,
+        "queryHash": "0x588427875e9daf11295b2f71f2c1747b47ccc39d19201663ca333bbb5120b439",
+        "salt": "0x9b261e5fdd9e82f612297fa39598884f9827d10fb283a08cb6da75642395178e"
+      },
+      "receipt": {
+        "lockId": "0x5ef555f15d1d25b116486e5035afd760b7b11b91a477205e53322fa952144e46",
+        "queryHash": "0x588427875e9daf11295b2f71f2c1747b47ccc39d19201663ca333bbb5120b439",
+        "responseHash": "0x6343d4b0241fc709717fe2ffe83c9cfcaf0838bb6c32047311859549b1a1f8be",
+        "telegraphSignalHash": "0x4d15d8055d7844ea9cd141210b7561f86117b8a191a87e45b8d1e8af42b8903f",
+        "scoreBps": 9003
+      },
+      "lockId": "0x5ef555f15d1d25b116486e5035afd760b7b11b91a477205e53322fa952144e46",
+      "openDigest": "0x4daacb6de595160b9b1d88cdc8f251a1f953a2c0990ad74b794ba56fa6b506ea",
+      "receiptDigest": "0xf4d2ab0f30009e955d39f394abca6d448195883688b19666e02f4cf4dd37d45f"
+    },
+    {
+      "lock": {
+        "buyer": "0x889cff5c1951edeb59d949166198f3683d7c757b",
+        "miner": "0xed0a878e93156b82147e525fdc13f3afdc61b4ad",
+        "amount": "1004",
+        "ttlSec": "64",
+        "minPassBps": 7004,
+        "queryHash": "0x48737ccf0d7452f13feae1afafb831e2b9a12b583aafd5c6337788ff06de2705",
+        "salt": "0xefd370b82435a43d3c6473f76490d8bfd5651ad4e1046a4bacda0bcf8df3b5df"
+      },
+      "receipt": {
+        "lockId": "0xa4953f19333ea4f00bb5759a6f8a1484ba99e42c573e242714fff1ee2b2aa6a3",
+        "queryHash": "0x48737ccf0d7452f13feae1afafb831e2b9a12b583aafd5c6337788ff06de2705",
+        "responseHash": "0x06d90de76faed837247c7a0c9c1e238962739aa01943aa06c03c0e36c5d3cd12",
+        "telegraphSignalHash": "0x8417cba29ce4ae7d3e22969936f9167be66acbbe422d3ac3a0c73df40f948648",
+        "scoreBps": 9004
+      },
+      "lockId": "0xa4953f19333ea4f00bb5759a6f8a1484ba99e42c573e242714fff1ee2b2aa6a3",
+      "openDigest": "0xd654012544e6e29f04695e3b0512e9ab37dd0b52c632c750e15be731538bdc90",
+      "receiptDigest": "0x00f7458e69e6a45b0607611a74f627ab3dc23f46da107f2383375d0de3c150f2"
+    },
+    {
+      "lock": {
+        "buyer": "0xcec5d921433defabe57b16c6786e9af5b319571e",
+        "miner": "0x74292f432ea2998e028ac170c8dd58e7cfa7cb98",
+        "amount": "1005",
+        "ttlSec": "65",
+        "minPassBps": 7005,
+        "queryHash": "0x71e58bc10f1f177d4cee2129e4ddf68318b60355ed2cae469bb678dbe23e7db1",
+        "salt": "0x3adf5b4423b2259399ebd565daf1f59929660b2fa087a7e3342042f5ce465cf0"
+      },
+      "receipt": {
+        "lockId": "0x236ba54df18d7e9f4ef77e368621f0f4b1825dba2853703d433884366b515ee2",
+        "queryHash": "0x71e58bc10f1f177d4cee2129e4ddf68318b60355ed2cae469bb678dbe23e7db1",
+        "responseHash": "0x7ca5a3e54d3733fbbc5f06dc32dad20c012acd6c0c81f1a513608614a7bb24b1",
+        "telegraphSignalHash": "0xd4737eb464f5ebf4357288568d978244658ba15d8cadae24836719e3bbf92d50",
+        "scoreBps": 9005
+      },
+      "lockId": "0x236ba54df18d7e9f4ef77e368621f0f4b1825dba2853703d433884366b515ee2",
+      "openDigest": "0xe14c35db81729343e9dfd6d918ecc404f31fe057bc96b736c8869c7331a3c40d",
+      "receiptDigest": "0x1504e40687f32f5749965c79aa8716dee6500bd738507082d8ab489d01579b6e"
+    },
+    {
+      "lock": {
+        "buyer": "0x0c08c28cf45431452f301115b5dcf8fc2b543d2d",
+        "miner": "0xdbef210c98fbf679fb730408026345ce145be270",
+        "amount": "1006",
+        "ttlSec": "66",
+        "minPassBps": 7006,
+        "queryHash": "0x0b5fa78143b63b6131a8bbecca41ad5a13da35db11b1e253ef1ee4d5c9a56ce9",
+        "salt": "0x24e77581b3c8ad0bc3b4bfd7f23e463df916151c3cfe890375750fb306ee7f7a"
+      },
+      "receipt": {
+        "lockId": "0xddbd82e2a0fe68acf4e5d57f23e415e559faa02fab567dc3dca285c7b5544de3",
+        "queryHash": "0x0b5fa78143b63b6131a8bbecca41ad5a13da35db11b1e253ef1ee4d5c9a56ce9",
+        "responseHash": "0xf1285f7eeba3a0fc47022884ae7dba55ec9c527997be1960696c966e33d4d6f0",
+        "telegraphSignalHash": "0xe9788e36da9ec3af0a85293c64d7a093fbea89a577c6af9f77da833f0131fd5d",
+        "scoreBps": 9006
+      },
+      "lockId": "0xddbd82e2a0fe68acf4e5d57f23e415e559faa02fab567dc3dca285c7b5544de3",
+      "openDigest": "0x140ec2ab0fc0f5103e136511e5cd020148c51d99183f3814ac88d8c3807e6559",
+      "receiptDigest": "0x3f4c3775af10c083d2e6e9ca30b6abf03f8254f0e7f850c7afb921c7d6d8c9c1"
+    },
+    {
+      "lock": {
+        "buyer": "0xf8b14f3c5cc5244b8ed5642f61874711c4a0b69b",
+        "miner": "0x8ef2424799e89f8cbbe45c2259917f9948ee3f90",
+        "amount": "1007",
+        "ttlSec": "67",
+        "minPassBps": 7007,
+        "queryHash": "0x324b31ed87892851a97bf239441924c87d90e68b1693f3972c2a2b0569dd35f2",
+        "salt": "0x12516c5f52822f919252e0c51f81cb947f4b19f5223eca20265eeafc20703e56"
+      },
+      "receipt": {
+        "lockId": "0xad3ad4edfd7290197bade40025d18eab4f992a1fcfb9e82690b8d5c2a1c5c152",
+        "queryHash": "0x324b31ed87892851a97bf239441924c87d90e68b1693f3972c2a2b0569dd35f2",
+        "responseHash": "0xab67920de028b0277a2bc4f3e01bee747ca307a294444a9f5dea372a7226a14c",
+        "telegraphSignalHash": "0x5dd45e8bd20539f17d9e36e87377fc91ce6829b6704e81f73fc9802efa5b2eea",
+        "scoreBps": 9007
+      },
+      "lockId": "0xad3ad4edfd7290197bade40025d18eab4f992a1fcfb9e82690b8d5c2a1c5c152",
+      "openDigest": "0xdb6920feb697c2ef4f8d36dc1c2f41e7bdaf259996e06cf8d3b4f6295a950d57",
+      "receiptDigest": "0xde31ed8a19d1ac0cd737527490c13f0c1c118958c690c2be1b28dd09b8241c48"
+    },
+    {
+      "lock": {
+        "buyer": "0xb7dcde5e1d780428eb160433bf42d56b0e3a5e52",
+        "miner": "0x3b9191507b643a4c57b1351b7929c018a268ccb3",
+        "amount": "1008",
+        "ttlSec": "68",
+        "minPassBps": 7008,
+        "queryHash": "0xd0823f3957398131553035373958a3c7d9f9b46a85a0deefc451d6c740bdedf7",
+        "salt": "0x11377a98bccd9c5546ee1a3f20e2432dc7d96aa402236e3dc928ce862764f34e"
+      },
+      "receipt": {
+        "lockId": "0x6e4038e7c5948793ef4ea983492cbd1a2cf4583d15b16b6e6caac4701143027a",
+        "queryHash": "0xd0823f3957398131553035373958a3c7d9f9b46a85a0deefc451d6c740bdedf7",
+        "responseHash": "0x6f6de0ff7c276c5401c97d943c924b6e315373ddcf72fbff001551df79a728b1",
+        "telegraphSignalHash": "0x6aac0d9408030847083250573db803d1c87f69dfb78c42f0cac8b788e2240e83",
+        "scoreBps": 9008
+      },
+      "lockId": "0x6e4038e7c5948793ef4ea983492cbd1a2cf4583d15b16b6e6caac4701143027a",
+      "openDigest": "0x3f68e0832d510d26a7a90b9a60a16af9e31380ebd357d3026a2693755220d791",
+      "receiptDigest": "0x3b2220e9a03db9d092e06fcb22199377fdfa0bdda51233f3b51655d01a4801e3"
+    },
+    {
+      "lock": {
+        "buyer": "0xe444840ca111c40777194482232d589104d2a94d",
+        "miner": "0x07b0c8119187c489167954328d4782a2813fd83d",
+        "amount": "1009",
+        "ttlSec": "69",
+        "minPassBps": 7009,
+        "queryHash": "0xbd6dc680e1433e1b1aa9776286f0e3e81d4d46ef91a746a71206a055da668030",
+        "salt": "0xf0e3a3e25777931af51b3cb4d01e7a9b90d88e2b22ccf98bf2f672cc8c0a49a7"
+      },
+      "receipt": {
+        "lockId": "0xa7c5a0ea584a0a0336eecfe04709192a5d5d297a05bf7459b0cb817ae75815e6",
+        "queryHash": "0xbd6dc680e1433e1b1aa9776286f0e3e81d4d46ef91a746a71206a055da668030",
+        "responseHash": "0xd4230972926defb2459a8c11f200da49d6560885e3bd046fa74e52f93f6fc364",
+        "telegraphSignalHash": "0x0281dc7d20dabf0dd6af1b62ef797eafc0752c72a792c2d32ce9fb8377c6ba13",
+        "scoreBps": 9009
+      },
+      "lockId": "0xa7c5a0ea584a0a0336eecfe04709192a5d5d297a05bf7459b0cb817ae75815e6",
+      "openDigest": "0x3b32e07114bbff031eb843287aac9dadd241080e45cfddb0b6cdc999d2e3f017",
+      "receiptDigest": "0xc67b3e7f2e44a755c26f5d0f6693a4b5edb4d46097f975e8c30be2b9ad14bb4a"
+    }
+  ]
+}

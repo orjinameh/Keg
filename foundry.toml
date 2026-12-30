@@ -1,0 +1,12 @@
+[profile.default]
+src = "contracts/src"
+test = "contracts/test"
+out = "out"
+libs = []
+solc = "0.8.24"
+via_ir = true
+optimizer = true
+
+[invariant]
+runs = 64
+depth = 32

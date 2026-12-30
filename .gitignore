@@ -1,0 +1,9 @@
+node_modules/
+.keys/
+.env
+out/
+cache/
+apps/web/dist/
+eval-pool/v1/private.jsonl
+deployments/31337.json
+proofs/31337.jsonl

@@ -1,0 +1,8 @@
+{
+  "name": "keg",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "features": { "ghcr.io/devcontainers/features/python:1": { "version": "3.11" } },
+  "postCreateCommand": "npm i -g pnpm && curl -L https://foundry.paradigm.xyz | bash && $HOME/.foundry/bin/foundryup && pnpm install",
+  "remoteEnv": { "PATH": "${containerEnv:PATH}:/home/node/.foundry/bin" },
+  "forwardPorts": [5173]
+}
