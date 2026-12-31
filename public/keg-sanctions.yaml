@@ -49,3 +49,22 @@ semantics:
     reason_field: summary
   supported_intents:
     - SANCTIONS_SCREENING_MATCH_GENERAL
+intent_mapping:
+  SANCTIONS_SCREENING_MATCH_GENERAL:
+    endpoint: /api/sanctions
+    input:
+      name:
+        from: name
+    output:
+      name:
+        path: name
+      matched:
+        path: matched
+      matches:
+        path: matches
+      lists:
+        path: lists
+      match_score:
+        path: match_score
+      summary:
+        path: summary

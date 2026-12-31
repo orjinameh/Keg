@@ -47,3 +47,18 @@ semantics:
     reason_field: summary
   supported_intents:
     - URL_SAFE_GENERAL
+intent_mapping:
+  URL_SAFE_GENERAL:
+    endpoint: /api/url-safe
+    input:
+      url:
+        from: url
+    output:
+      url:
+        path: url
+      verdict:
+        path: verdict
+      detections:
+        path: detections
+      summary:
+        path: summary

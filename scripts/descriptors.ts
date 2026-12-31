@@ -75,6 +75,14 @@ semantics:
     reason_field: summary
   supported_intents:
     - ${m.intent}
+intent_mapping:
+  ${m.intent}:
+    endpoint: ${m.path}
+    input:
+      ${m.param}:
+        from: ${m.param}
+    output:
+${[...m.out.matchAll(/^ {4}(\w+):/gm)].map((f) => `      ${f[1]}:\n        path: ${f[1]}`).join("\n")}
 `;
   writeFileSync(new URL(`../public/${m.file}`, import.meta.url), yaml);
   console.log(`${base}/${m.file}\n  0x${createHash("sha256").update(yaml).digest("hex")}`);
