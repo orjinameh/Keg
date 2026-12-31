@@ -1,0 +1,130 @@
+// packages/miners/src/crypto.ts
+var MASK = (1n << 64n) - 1n;
+var P = 2n ** 256n - 2n ** 32n - 977n;
+
+// packages/miners/src/miners.ts
+var DATA = new URL("../data/", import.meta.url);
+var OFFICIAL_DOMAINS = [
+  "paystack.com",
+  "flutterwave.com",
+  "moniepoint.com",
+  "opayweb.com",
+  "kuda.com",
+  "palmpay.com",
+  "yellowcard.io",
+  "quidax.com",
+  "quidax.io",
+  "luno.com",
+  "chipper.cash",
+  "chippercash.com"
+];
+var GLYPHS = { "0": "o", "1": "l", "3": "e", "5": "s", "\u0430": "a", "\u0435": "e", "\u043E": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y", "\u0445": "x", "\u0456": "i" };
+var skeleton = (s) => [...s].map((c) => GLYPHS[c] ?? c).join("").replace(/rn/g, "m").replace(/vv/g, "w");
+function distance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function phishingScan(input) {
+  let host;
+  try {
+    const raw = input.url.trim().toLowerCase();
+    const authority = raw.replace(/^[a-z]+:\/\//, "").split(/[/?#]/)[0];
+    host = authority.split("@").pop().replace(/:\d+$/, "").replace(/\.$/, "");
+    if (!host.includes(".")) throw new Error();
+  } catch {
+    return { status: "invalid", reason: "not a domain or URL" };
+  }
+  const official = OFFICIAL_DOMAINS.find((d) => host === d || host.endsWith("." + d));
+  if (official) return { status: "official", host, matches: official };
+  const labels = host.split(".");
+  for (const d of OFFICIAL_DOMAINS) {
+    const brand = d.split(".")[0];
+    for (const label of labels.slice(0, -1)) {
+      const sk = skeleton(label);
+      const reason = sk === brand && label !== brand ? "lookalike characters" : label === brand ? "brand name on an unlisted domain" : brand.length >= 5 && sk.includes(brand) ? "brand embedded in hostname" : brand.length >= 5 && distance(sk, brand) === 1 ? "one-character typo" : null;
+      if (reason) return { status: "suspicious", host, imitates: d, reason };
+    }
+  }
+  return { status: "no_match", host, note: "No imitation of a listed brand. This is not a safety guarantee." };
+}
+
+// packages/miners/src/host/http.ts
+var param = (req, name) => new URL(req.url, "http://localhost").searchParams.get(name)?.trim() ?? "";
+function reply(res, status, body) {
+  res.statusCode = status;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(body));
+}
+
+// packages/miners/src/host/url-safe.ts
+var FEEDS = [
+  { name: "OpenPhish", url: "https://openphish.com/feed.txt" },
+  { name: "CERT Polska", url: "https://hole.cert.pl/domains/v2/domains.txt" }
+];
+var TTL_MS = 10 * 6e4;
+var cache = /* @__PURE__ */ new Map();
+var norm = (u) => u.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/\/+$/, "");
+var hostOf = (u) => norm(u).split(/[/?#]/)[0].split("@").pop().replace(/:\d+$/, "").replace(/\.$/, "");
+async function feed(f) {
+  const hit = cache.get(f.name);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit;
+  const res = await fetch(f.url, { signal: AbortSignal.timeout(8e3) });
+  if (!res.ok) throw new Error(`${f.name} HTTP ${res.status}`);
+  const entry = { at: Date.now(), urls: /* @__PURE__ */ new Set(), hosts: /* @__PURE__ */ new Set() };
+  for (const line of (await res.text()).split("\n")) {
+    const v = line.trim();
+    if (!v || v.startsWith("#")) continue;
+    if (v.includes("/")) entry.urls.add(norm(v));
+    else entry.hosts.add(v.toLowerCase());
+  }
+  if (!entry.urls.size && !entry.hosts.size) throw new Error(`${f.name} returned an empty list`);
+  cache.set(f.name, entry);
+  return entry;
+}
+async function handler(req, res) {
+  const url = param(req, "url");
+  if (!url) return reply(res, 400, { error: "url is required" });
+  const scan = phishingScan({ url });
+  if (scan.status === "invalid") return reply(res, 400, { error: scan.reason });
+  const host = hostOf(url);
+  const parents = host.split(".").map((_, i, a) => a.slice(i).join(".")).filter((h) => h.includes("."));
+  const results = await Promise.allSettled(FEEDS.map(feed));
+  const checked = [];
+  const flagged = [];
+  results.forEach((r, i) => {
+    if (r.status !== "fulfilled") return;
+    checked.push(FEEDS[i].name);
+    if (r.value.urls.has(norm(url)) || parents.some((h) => r.value.hosts.has(h))) flagged.push(FEEDS[i].name);
+  });
+  if (!checked.length) return reply(res, 503, { error: "no phishing feed could be read" });
+  let verdict = "Unknown";
+  let why = "It is on none of the feeds checked and imitates no brand in the list. That does not prove it is safe.";
+  if (flagged.length) {
+    verdict = "Malicious";
+    why = `Listed by ${flagged.join(" and ")}.`;
+  } else if (scan.status === "suspicious") {
+    verdict = "Suspicious";
+    why = `It appears to imitate ${scan.imitates} (${scan.reason}), though no feed lists it.`;
+  } else if (scan.status === "official") {
+    verdict = "Safe";
+    why = `It is on the official domain ${scan.matches} and no feed lists it.`;
+  }
+  reply(res, 200, {
+    url,
+    verdict,
+    detections: flagged.length,
+    summary: `${verdict}: ${why}`,
+    sources_checked: checked,
+    flagged_by: flagged,
+    checked_at: (/* @__PURE__ */ new Date()).toISOString()
+  });
+}
+export {
+  handler as default
+};

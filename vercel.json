@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/sanctions.js": { "includeFiles": "packages/miners/data/**", "maxDuration": 30 },
+    "api/url-safe.js": { "maxDuration": 30 }
+  }
+}

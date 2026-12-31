@@ -124,9 +124,9 @@ export function screen(input: { name: string; birthYear?: number }, list: Listed
   };
 }
 
-export function loadSnapshot(): Listed[] {
-  const file = new URL("sanctions.json", DATA);
-  const sum = new URL("sanctions.sha256", DATA);
+export function loadSnapshot(dir: URL = DATA): Listed[] {
+  const file = new URL("sanctions.json", dir);
+  const sum = new URL("sanctions.sha256", dir);
   if (!existsSync(file) || !existsSync(sum)) return [];
   const raw = readFileSync(file, "utf8");
   if (sha256(raw) !== readFileSync(sum, "utf8").trim()) throw new Error("sanctions snapshot hash mismatch");

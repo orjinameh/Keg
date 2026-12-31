@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keg miners</title>
+<body style="font-family:system-ui;max-width:40rem;margin:2rem auto;padding:0 16px;line-height:1.5">
+<h1>Keg miners</h1>
+<p>Two deterministic Telegraph miners. No language model is used.</p>
+<h2>URL safety</h2>
+<p><a href="/api/url-safe?url=paystack-verify.com">/api/url-safe?url=paystack-verify.com</a></p>
+<p>Checks OpenPhish and CERT Polska, then looks for imitations of Nigerian payment brands. A link on no list is reported Unknown, not Safe.</p>
+<h2>Sanctions screening</h2>
+<p><a href="/api/sanctions?name=Vladimir%20Putin">/api/sanctions?name=Vladimir Putin</a></p>
+<p>Screens a name against an OFAC snapshot with fuzzy matching. Aliases, UN, EU and UK lists are not covered.</p>
+<p><a href="https://github.com/orjinameh/Keg">Source</a></p>
