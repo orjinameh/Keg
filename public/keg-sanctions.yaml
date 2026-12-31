@@ -5,9 +5,9 @@ slug: keg-sanctions-screen
 protocol: generic
 name: Keg Sanctions Screen
 description: "Screens a person or entity name against a hash-checked OFAC snapshot with order-independent fuzzy matching. Primary names only. No language model."
-base_url: https://YOUR-PROJECT.vercel.app
+base_url: https://keg-telegraph.vercel.app
 docs:
-  website: https://YOUR-PROJECT.vercel.app
+  website: https://keg-telegraph.vercel.app
   repository: https://github.com/orjinameh/Keg
 auth:
   type: none

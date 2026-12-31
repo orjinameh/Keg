@@ -5,9 +5,9 @@ slug: keg-url-guard
 protocol: generic
 name: Keg URL Guard
 description: "Is this URL safe: checked against the OpenPhish and CERT Polska feeds, then for imitations of Nigerian payment brands. detections counts the feeds listing it. A URL on no list is Unknown, not Safe. No language model."
-base_url: https://YOUR-PROJECT.vercel.app
+base_url: https://keg-telegraph.vercel.app
 docs:
-  website: https://YOUR-PROJECT.vercel.app
+  website: https://keg-telegraph.vercel.app
   repository: https://github.com/orjinameh/Keg
 auth:
   type: none
