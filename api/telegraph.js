@@ -114,8 +114,8 @@ var hashWords = (values) => keccak256(encodeWords(values));
 
 // packages/miners/src/host/x402.ts
 var NODE = "https://devnode.telegraphprotocol.com";
-var RPC = "https://ethereum-sepolia-rpc.publicnode.com";
-var NETWORK = "eip155:11155111";
+var RPC = "https://sepolia.base.org";
+var NETWORK = "eip155:84532";
 var MAX_PRICE = 50000n;
 var RESERVE = BigInt(Math.round(Number(process.env.TELEGRAPH_WALLET_RESERVE ?? 0) * 1e6));
 var TRANSFER_TYPE = "TransferWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce)";
@@ -125,7 +125,7 @@ function transferDigest(req, auth) {
     keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
     keccak256(req.extra.name),
     keccak256(req.extra.version),
-    11155111n,
+    84532n,
     req.asset
   ]);
   const struct = hashWords([
@@ -170,7 +170,7 @@ async function buyWithWallet(key, path, body) {
     if (quote.status !== 402) throw new Error(`expected a price, got ${quote.status}`);
     const required = decode(quote.headers.get("payment-required")) ?? text;
     const req = required.accepts?.find((a) => a.scheme === "exact" && a.network === NETWORK);
-    if (!req) throw new Error("no Sepolia x402 price offered");
+    if (!req) throw new Error("no Base Sepolia x402 price offered");
     const amount = BigInt(req.amount);
     if (amount > MAX_PRICE) throw new Error("price is above the demo limit");
     from = addressOf(key);

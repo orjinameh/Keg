@@ -1,11 +1,11 @@
-// Pays one Telegraph ask from a testnet wallet with x402: an EIP-3009 transfer the node settles on Sepolia,
+// Pays one Telegraph ask from a testnet wallet with x402: an EIP-3009 transfer the node settles on Base Sepolia,
 // so every purchase has its own transaction. Protocol as used by @telegraphprotocol/telegraph-protocol-mcp.
 import { randomBytes } from "node:crypto";
 import { addressOf, fromHex, hashWords, keccak256, sign, toHex, type Hex } from "../crypto.ts";
 
 const NODE = "https://devnode.telegraphprotocol.com";
-const RPC = "https://ethereum-sepolia-rpc.publicnode.com";
-const NETWORK = "eip155:11155111"; // Sepolia only: this never signs for a chain with real money
+const RPC = "https://sepolia.base.org";
+const NETWORK = "eip155:84532"; // Base Sepolia testnet only: this never signs for a chain with real money
 const MAX_PRICE = 50_000n; // 0.05 USDC per ask
 const RESERVE = BigInt(Math.round(Number(process.env.TELEGRAPH_WALLET_RESERVE ?? 0) * 1e6));
 export const TRANSFER_TYPE = "TransferWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce)";
@@ -15,7 +15,7 @@ const decode = (header: string | null) => (header ? JSON.parse(Buffer.from(heade
 export function transferDigest(req: any, auth: Record<string, string>): Hex {
   const domain = hashWords([
     keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-    keccak256(req.extra.name), keccak256(req.extra.version), 11155111n, req.asset as Hex,
+    keccak256(req.extra.name), keccak256(req.extra.version), 84532n, req.asset as Hex,
   ]);
   const struct = hashWords([keccak256(TRANSFER_TYPE), auth.from as Hex, auth.to as Hex,
     BigInt(auth.value), BigInt(auth.validAfter), BigInt(auth.validBefore), auth.nonce as Hex]);
@@ -47,7 +47,7 @@ export async function buyWithWallet(key: Hex, path: string, body: unknown) {
     if (quote.status !== 402) throw new Error(`expected a price, got ${quote.status}`);
     const required = decode(quote.headers.get("payment-required")) ?? text;
     const req = required.accepts?.find((a: any) => a.scheme === "exact" && a.network === NETWORK);
-    if (!req) throw new Error("no Sepolia x402 price offered");
+    if (!req) throw new Error("no Base Sepolia x402 price offered");
     const amount = BigInt(req.amount);
     if (amount > MAX_PRICE) throw new Error("price is above the demo limit");
     from = addressOf(key);

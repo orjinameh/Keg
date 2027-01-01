@@ -347,7 +347,7 @@ const readRuns = () => { try { const r = JSON.parse(localStorage.getItem("keg-ru
 let runs = readRuns();
 function txLink(tx) {
   const a = el("a", tx.slice(0, 10) + "…" + tx.slice(-6) + " ↗");
-  a.href = "https://sepolia.etherscan.io/tx/" + tx; a.target = "_blank"; a.rel = "noopener";
+  a.href = "https://sepolia.basescan.org/tx/" + tx; a.target = "_blank"; a.rel = "noopener";
   return a;
 }
 function showRuns() {
