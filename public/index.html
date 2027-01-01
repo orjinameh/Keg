@@ -18,7 +18,7 @@ nav a[aria-current]{background:var(--ink);color:#fff;box-shadow:0 4px 0 #1414145
 @media(min-width:760px){nav{order:0;width:auto}}
 button,input{font:inherit;color:inherit}
 .btn{display:inline-block;border:3px solid var(--ink);border-radius:14px;padding:11px 20px;font-weight:700;background:#fff;box-shadow:0 5px 0 var(--ink);cursor:pointer;text-decoration:none;color:var(--ink);transition:transform .12s,box-shadow .12s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .coral{background:var(--coral)}.dark{background:var(--ink);color:#fff;box-shadow:0 5px 0 #14141466}
 main{flex:1;width:100%;max-width:1172px;margin:0 auto;padding:24px 16px 40px}
 .split{display:grid;gap:28px;align-items:center}
@@ -108,7 +108,7 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <div class="split">
 <div><span class="eyebrow">PAYMENT SAFETY MINERS ON TELEGRAPH</span>
 <h1>Check it before you <span class="boxed">send.</span></h1>
-<p>Catch fake payment links and screen names against US sanctions before money moves. Open source, no language model, every result is a live call.</p>
+<p>Catch fake payment links and screen names against US sanctions before money moves. Open source, no language model, every answer is bought over Telegraph.</p>
 <div class="actions"><a class="btn coral" href="#link">Check a link →</a><a class="btn dark" href="#name">Screen a name</a></div></div>
 <div class="stage"><svg class="scene" viewBox="0 0 560 420" role="img" aria-label="A phisher dangles a fake payment link while Keg the barrel guard inspects it">
 <path d="M76 118C130 40 260 88 340 62s176 20 176 120-14 190-132 190H120C28 372 30 190 76 118Z" fill="#ffd23f" opacity=".2"/>
@@ -187,8 +187,8 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <section class="view" id="link" hidden>
 <div class="split">
 <div class="card"><h2>Is this link safe?</h2><p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then opens the page to follow redirects and look for password or recovery-phrase boxes.</p>
-<form data-api="url-safe" data-param="url"><input name="q" aria-label="Paste a link or domain" placeholder="Paste a link or domain" maxlength="200" required><button class="btn coral">Check link</button></form>
-<div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Page scripts never run, so content drawn by scripts is not seen.</p><div class="buy"><button type="button" class="btn dark">Buy this answer over Telegraph</button><p class="note">The button above asks the miner directly and is free. This one pays test USDC through Telegraph and asks the same miner.</p><div class="receipt" aria-live="polite"></div></div></div>
+<form data-api="url-safe" data-param="url"><input name="q" aria-label="Paste a link or domain" placeholder="Paste a link or domain" maxlength="200" required><button class="btn coral">Check link · $0.01</button></form>
+<div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Page scripts never run, so content drawn by scripts is not seen.</p></div>
 <div class="card result"><svg class="mascot mood-calm" width="160" height="180" viewBox="-8 0 176 180" aria-hidden="true"><ellipse cx="80" cy="175" rx="74" ry="11" fill="url(#shade)"/>
 <g class="bob">
 <g fill="none" stroke="#141414" stroke-linecap="round"><path d="M60 148v19M100 148v19" stroke-width="9"/></g>
@@ -217,8 +217,8 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <section class="view" id="name" hidden>
 <div class="split">
 <div class="card"><h2>Is this name sanctioned?</h2><p>Screens a snapshot of the US OFAC SDN list, tolerating word order, small spelling differences and left-out middle names.</p>
-<form data-api="sanctions" data-param="name"><input name="q" aria-label="Person or company name" placeholder="Person or company name" maxlength="200" required><button class="btn coral">Screen name</button></form>
-<div class="chips"><button type="button">Vladimir Putin</button><button type="button">Ada Lovelace</button></div><p class="note">Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</p><div class="buy"><button type="button" class="btn dark">Buy this answer over Telegraph</button><p class="note">The button above asks the miner directly and is free. This one pays test USDC through Telegraph and asks the same miner.</p><div class="receipt" aria-live="polite"></div></div></div>
+<form data-api="sanctions" data-param="name"><input name="q" aria-label="Person or company name" placeholder="Person or company name" maxlength="200" required><button class="btn coral">Screen name · $0.01</button></form>
+<div class="chips"><button type="button">Vladimir Putin</button><button type="button">Ada Lovelace</button></div><p class="note">Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</p></div>
 <div class="card result"><svg class="scene small" viewBox="0 0 340 280" aria-hidden="true">
 <path d="M52 44C110 2 280 10 310 80s18 176-70 184-214 14-226-70 4-120 38-150Z" fill="#ffd23f" opacity=".2"/>
 <defs><clipPath id="win"><rect x="92" y="60" width="216" height="196"/></clipPath></defs>
@@ -345,87 +345,55 @@ document.querySelectorAll("[data-proofs]").forEach((b) => b.addEventListener("cl
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 for (const form of document.querySelectorAll("form[data-api]")) {
   const section = form.closest(".view"), result = section.querySelector(".result");
-  const out = result.querySelector(".out"), input = form.querySelector("input"), mascot = result.querySelector(".mascot");
-  const mood = (m) => mascot && (mascot.setAttribute("class", "mascot mood-" + m));
-  let latest = 0;
+  const out = result.querySelector(".out"), input = form.querySelector("input"), button = form.querySelector("button"), mascot = result.querySelector(".mascot");
+  const mood = (m) => mascot && mascot.setAttribute("class", "mascot mood-" + m);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const run = ++latest, start = performance.now();
+    if (button.disabled) return; // every submit is a payment, so never send two at once
+    button.disabled = true;
+    const start = performance.now();
     result.classList.add("busy"); mood("calm");
     out.replaceChildren(document.getElementById("load-" + form.dataset.api).content.cloneNode(true));
-    // Keep the scan on screen long enough to be seen; the time shown below is the real one.
     const shown = new Promise((done) => setTimeout(done, 1400));
     try {
-      const res = await fetch(`/api/${form.dataset.api}?${new URLSearchParams({ [form.dataset.param]: input.value })}`);
+      const res = await fetch("/api/telegraph?" + new URLSearchParams({ [form.dataset.param]: input.value }), { method: "POST" });
       const d = await res.json();
       const took = Math.round(performance.now() - start);
       await shown;
-      if (run !== latest) return;
       if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
-      let label, cls, face;
-      const tags = el("div", "", "tags");
-      if (form.dataset.api === "url-safe") {
-        label = d.verdict;
-        [cls, face] = { Safe: ["good", "glad"], Suspicious: ["warn", "worry"], Malicious: ["bad", "alarm"] }[d.verdict] || ["none", "worry"];
-        for (const s of d.sources_checked || []) tags.append(el("span", s, (d.flagged_by || []).includes(s) ? "hit" : ""));
-      } else {
-        [label, cls] = d.matched ? ["Potential match", "bad"] : ["No match", "good"];
-        tags.append(el("span", `${Number(d.entries_screened).toLocaleString()} names screened`));
-        if (d.matched) tags.append(el("span", `score ${d.match_score}`, "hit"));
+      const a = d.answer && typeof d.answer === "object" ? d.answer : {};
+      let label = "Answered", cls = "none", face = "calm";
+      if (form.dataset.api === "url-safe" && a.verdict) {
+        label = String(a.verdict);
+        [cls, face] = { Safe: ["good", "glad"], Suspicious: ["warn", "worry"], Malicious: ["bad", "alarm"] }[a.verdict] || ["none", "worry"];
+      } else if (form.dataset.api === "sanctions" && typeof a.matched === "boolean") {
+        [label, cls] = a.matched ? ["Potential match", "bad"] : ["No match", "good"];
       }
       mood(face);
-      const raw = document.createElement("details");
-      raw.append(el("summary", "Full response"), el("pre", JSON.stringify(d, null, 2)));
-      const list = el("ul", "", "checks");
-      for (const c of d.checks || []) {
-        const li = el("li", "", c.ok === true ? "ok" : c.ok === false ? "no" : "na");
-        li.style.setProperty("--i", list.children.length);
-        li.append(el("b", c.name), el("span", c.result));
-        list.append(li);
-      }
-      out.replaceChildren(el("span", "Free direct answer, not bought", "free"), el("br", ""), el("div", label, "verdict " + cls), el("p", d.summary), tags, list,
-        el("p", `Live answer in ${took} ms`, "note"), raw);
+      const first = Array.isArray(a.matches) ? a.matches[0] : null;
+      const summary = a.summary || (first ? `Closest listed name: ${first.name || first}. Confirm identity before acting.` : a.matched === false ? "Not found on the checked list." : "See the full receipt for this miner's answer.");
+      const row = (k, v) => { const p = el("p", ""); p.append(el("b", k), el("span", v)); return p; };
+      const slip = el("div", "", "slip");
+      slip.append(el("h3", "Telegraph receipt"), row("Miner", d.miner ? `${d.miner} (id ${d.miner_id})` : String(d.miner_id ?? "not named")),
+        row("Paid", d.cost_usd == null ? "not reported yet" : `$${d.cost_usd} test USDC, from escrow`), row("Signal", d.signal_hash || "none returned"));
+      if (d.routed) slip.append(row("Note", "Keg's miner is not routable yet, so Telegraph picked this one."));
+      const raw = el("details", "");
+      raw.append(el("summary", "Full receipt"), el("pre", JSON.stringify(d, null, 2)));
+      slip.append(raw);
+      out.replaceChildren(el("div", label, "verdict " + cls), el("p", summary), slip, el("p", `Bought in ${took} ms`, "note"));
     } catch (e) {
-      if (run === latest) { mood("worry"); out.replaceChildren(el("p", "Could not check: " + e.message)); }
+      await shown;
+      mood("worry"); out.replaceChildren(el("p", "Not bought: " + e.message));
     } finally {
-      if (run === latest) result.classList.remove("busy");
+      result.classList.remove("busy");
+      button.disabled = false;
     }
   });
   section.querySelector(".chips").addEventListener("click", (event) => {
     if (event.target.tagName !== "BUTTON") return;
     input.value = event.target.textContent;
-    form.requestSubmit();
+    input.focus(); // an example only fills the box; paying takes a press of the button
   });
 }
-
-for (const buy of document.querySelectorAll(".buy")) buy.querySelector("button").addEventListener("click", async () => {
-  const view = buy.closest(".view"), input = view.querySelector("input"), button = buy.querySelector("button"), box = buy.querySelector(".receipt");
-  if (!input.reportValidity()) return;
-  button.disabled = true;
-  // Clear the free answer so it cannot be mistaken for the bought one.
-  view.querySelector(".out").replaceChildren();
-  box.replaceChildren(el("p", "Paying and asking through Telegraph…"));
-  try {
-    const res = await fetch("/api/telegraph?" + new URLSearchParams({ [view.querySelector("form").dataset.param]: input.value }), { method: "POST" });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
-    const row = (k, v) => { const p = el("p", ""); p.append(el("b", k), el("span", v)); return p; };
-    const answer = d.answer && typeof d.answer === "object" ? d.answer.summary || JSON.stringify(d.answer) : String(d.answer ?? "No answer returned");
-    const card = el("div", "", "slip");
-    card.append(el("h3", "Telegraph receipt"), row("Miner", d.miner ? `${d.miner} (id ${d.miner_id})` : String(d.miner_id ?? "not named")),
-      row("Paid", d.cost_usd == null ? "not reported yet" : `$${d.cost_usd}`), row("Signal", d.signal_hash || "none returned"), row("Answer", answer));
-    const proof = el("p", ""), value = el(d.transaction ? "a" : "span", d.transaction || (d.paid_by === "escrow" ? "none for this ask: escrow is charged later in a batch" : "none found in the reply"));
-    if (d.transaction) { value.href = "https://sepolia.etherscan.io/tx/" + d.transaction; value.target = "_blank"; value.rel = "noopener"; }
-    proof.append(el("b", "On chain"), value);
-    const raw = el("details", "");
-    raw.append(el("summary", "Full receipt"), el("pre", JSON.stringify(d, null, 2)));
-    card.append(proof, raw);
-    box.replaceChildren(card);
-  } catch (e) {
-    box.replaceChildren(el("p", "Not bought: " + e.message));
-  } finally {
-    button.disabled = false;
-  }
-});
 </script>
 </body></html>

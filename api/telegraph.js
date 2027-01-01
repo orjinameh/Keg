@@ -6,11 +6,11 @@ const MINERS = {
   url: { slug: "keg-url-guard", intent: "URL_SAFE_GENERAL", max: 500 },
 };
 // Visitors can only buy while the account's total ask spending is under this, so the button cannot empty it.
-const CAP_USD = Number(process.env.TELEGRAPH_CAP_USD ?? 1);
+const CAP_USD = Number(process.env.TELEGRAPH_CAP_USD ?? 1.8);
 // Paid from the account's escrow balance, which Telegraph charges later in a batch. An email account cannot use
 // x402 on EVM (Telegraph answers 403), so there is no separate transaction per ask. No payment fields means escrow.
 const PAY = {};
-const GAP_MS = 5000;
+const GAP_MS = 2000;
 let last = 0;
 
 async function call(path, key, body) {
@@ -49,12 +49,21 @@ export default async function handler(req, res) {
     const spent = Number((await call("/asks/summary", key)).costUsd);
     // An unreadable total stops the purchase rather than spending blind.
     if (!(spent < CAP_USD)) return json(res, 402, { error: "the demo's Telegraph budget is used up; the free check still works" });
-    const data = await call(`/engine/ask/${miner.slug}`, key, { intent: miner.intent, params: { [field]: value }, ...PAY });
+    const ask = { intent: miner.intent, params: { [field]: value }, ...PAY };
+    let data, routed = false;
+    try {
+      data = await call(`/engine/ask/${miner.slug}`, key, ask);
+    } catch (e) {
+      // A miner still under evaluation is "not found", which bills nothing. Telegraph then picks one miner.
+      if (!/^Telegraph 404: miner not found/.test(e.message)) throw e;
+      routed = true;
+      data = await call("/engine/ask", key, { ...ask, maxBudgetUsd: 0.01 });
+    }
     const r = data.result && typeof data.result === "object" ? data.result : {};
     // Only a field named as a transaction counts; other 32-byte hashes are not transactions.
     const tx = JSON.stringify([data.receipt, r.payments]).match(/"(?:transaction|tx_?hash|transaction_?hash)":"(0x[0-9a-f]{64})"/i)?.[1] ?? null;
     json(res, 200, {
-      transaction: tx, paid_by: PAY.paymentMethod ?? "escrow", receipt: data.receipt ?? null, payments: r.payments ?? null,
+      routed, transaction: tx, paid_by: PAY.paymentMethod ?? "escrow", receipt: data.receipt ?? null, payments: r.payments ?? null,
       miner: r.miner_name ?? null, miner_id: r.miner_id ?? null, cost_usd: r.cost_usd ?? null,
       signal_hash: r.signal_hash ?? null, answer: r.result ?? null,
     });
