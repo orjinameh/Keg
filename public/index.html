@@ -1,13 +1,98 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keg miners</title>
-<body style="font-family:system-ui;max-width:40rem;margin:2rem auto;padding:0 16px;line-height:1.5">
+<style>
+:root{--ink:#141414;--paper:#f4f0e6;--card:#fff;--accent:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:32px 16px 56px}
+h1{font:700 2.4rem/1.1 Georgia,serif;margin:0 0 8px}
+h2{font:700 1.4rem/1.2 Georgia,serif;margin:0 0 4px}
+section{background:var(--card);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:20px;margin-top:28px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+input{flex:1 1 14rem;min-width:0;border:2px solid var(--ink);padding:10px;font:inherit}
+button{border:2px solid var(--ink);background:var(--accent);color:var(--ink);padding:10px 16px;font:600 1rem system-ui;cursor:pointer}
+.ex button{background:#fff;font-weight:400;font-size:.9rem;padding:4px 10px;margin:0 6px 6px 0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.out:not(:empty){border-top:2px solid var(--ink);margin-top:10px;padding-top:12px}
+.verdict{font:700 1.6rem Georgia,serif;display:inline-block;border:2px solid var(--ink);padding:2px 12px;margin-bottom:8px}
+.bad{background:#ff9d8a}.warn{background:var(--accent)}.good{background:#a7e8b0}.none{background:#e5e5e5}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);padding:10px;font-size:.8rem}
+a{color:var(--ink)}
+footer{margin-top:32px;font-size:.95rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
 <h1>Keg miners</h1>
-<p>Two deterministic Telegraph miners. No language model is used.</p>
-<h2>URL safety</h2>
-<p><a href="/api/url-safe?url=paystack-verify.com">/api/url-safe?url=paystack-verify.com</a></p>
-<p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then looks for imitations of Nigerian payment brands. Safe means none of them flags it, which is not a guarantee.</p>
-<h2>Sanctions screening</h2>
-<p><a href="/api/sanctions?name=Vladimir%20Putin">/api/sanctions?name=Vladimir Putin</a></p>
-<p>Screens a name against an OFAC snapshot with fuzzy matching. Aliases, UN, EU and UK lists are not covered.</p>
-<p><a href="https://github.com/orjinameh/Keg">Source</a></p>
+<p>Check a payment link or screen a name before money moves. Two open-source Telegraph miners, no language model. Every result below is a live call.</p>
+
+<section>
+<h2>Is this link safe?</h2>
+<p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then looks for imitations of Nigerian payment brands.</p>
+<form data-api="url-safe" data-param="url">
+<label for="u" hidden>Link or domain</label><input id="u" name="q" placeholder="Link or domain" required><button>Check link</button>
+</form>
+<div class="ex" data-for="u"><button>paystack-verify.com</button><button>google.com</button><button>malware.testcategory.com</button></div>
+<div class="out" aria-live="polite"></div>
+<p><small>Safe means no checked source flags it, which is not a guarantee. Pages are never opened.</small></p>
+</section>
+
+<section>
+<h2>Is this name sanctioned?</h2>
+<p>Screens against a snapshot of the US OFAC SDN list, tolerating word order, small spelling differences and left-out middle names.</p>
+<form data-api="sanctions" data-param="name">
+<label for="n" hidden>Person or company name</label><input id="n" name="q" placeholder="Person or company name" maxlength="200" required><button>Screen name</button>
+</form>
+<div class="ex" data-for="n"><button>Vladimir Putin</button><button>Ada Lovelace</button></div>
+<div class="out" aria-live="polite"></div>
+<p><small>Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</small></p>
+</section>
+
+<footer>
+<p><strong>Sanctions miner:</strong> Telegraph registration 7906 · <a href="https://github.com/orjinameh/keg-sanctions-screen">source</a> · <a href="/keg-sanctions.yaml">descriptor</a></p>
+<p><strong>URL miner:</strong> <a href="https://github.com/orjinameh/keg-url-guard">source</a> · <a href="/keg-url-safe.yaml">descriptor</a></p>
+<p><a href="https://github.com/orjinameh/Keg/tree/main/logs/mcp">Telegraph MCP request logs</a> · <a href="https://sepolia.etherscan.io/address/0x3c6180964bb606d12c25D65E2CcF1E998deCC4f0">Keg escrow contract on Sepolia</a></p>
+</footer>
+</main>
+<script>
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+for (const form of document.querySelectorAll("form")) {
+  const out = form.parentElement.querySelector(".out"), input = form.querySelector("input");
+  let latest = 0;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const run = ++latest, start = performance.now();
+    out.replaceChildren(el("p", "Checking…"));
+    try {
+      const res = await fetch(`/api/${form.dataset.api}?${new URLSearchParams({ [form.dataset.param]: input.value })}`);
+      const d = await res.json();
+      if (run !== latest) return;
+      if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+      let label, cls;
+      if (form.dataset.api === "url-safe") {
+        label = d.verdict;
+        cls = { Safe: "good", Suspicious: "warn", Malicious: "bad" }[d.verdict] || "none";
+      } else {
+        label = d.matched ? "Potential match" : "No match";
+        cls = d.matched ? "bad" : "good";
+      }
+      const raw = document.createElement("details");
+      raw.append(el("summary", "Full response"), el("pre", JSON.stringify(d, null, 2)));
+      out.replaceChildren(el("div", label, "verdict " + cls), el("p", d.summary),
+        el("small", `Answered in ${Math.round(performance.now() - start)} ms`), raw);
+    } catch (e) {
+      if (run === latest) out.replaceChildren(el("p", "Could not check: " + e.message));
+    }
+  });
+}
+for (const group of document.querySelectorAll(".ex"))
+  group.addEventListener("click", (event) => {
+    if (event.target.tagName !== "BUTTON") return;
+    const input = document.getElementById(group.dataset.for);
+    input.value = event.target.textContent;
+    input.form.requestSubmit();
+  });
+</script>
+</body></html>
