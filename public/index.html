@@ -61,6 +61,7 @@ input{flex:1 1 14rem;min-width:0;border:3px solid var(--ink);border-radius:14px;
 .buy{border-top:3px dashed #14141433;margin-top:16px;padding-top:16px}.buy .btn:disabled{opacity:.6;cursor:wait}
 .slip{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:14px;animation:rise .35s;overflow-wrap:anywhere}
 .slip h3{margin:0 0 6px}.slip p{display:flex;gap:10px;margin:0;padding:6px 0;border-top:2px solid #1414141a;font-size:.88rem}.slip b{flex:none;width:4.5rem}.slip span{min-width:0}
+.free{display:inline-block;border:2px dashed var(--ink);border-radius:99px;padding:2px 12px;font-size:.8rem;font-weight:700}
 details{text-align:left}summary{cursor:pointer}pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border-radius:10px;padding:10px;font-size:.75rem}
 dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(420px,100%);border:0;border-left:3px solid var(--ink);padding:20px;background:var(--paper);color:var(--ink)}
 dialog[open]{animation:slide .25s ease-out}dialog::backdrop{background:#14141455;backdrop-filter:blur(3px)}
@@ -382,7 +383,7 @@ for (const form of document.querySelectorAll("form[data-api]")) {
         li.append(el("b", c.name), el("span", c.result));
         list.append(li);
       }
-      out.replaceChildren(el("div", label, "verdict " + cls), el("p", d.summary), tags, list,
+      out.replaceChildren(el("span", "Free direct answer, not bought", "free"), el("br", ""), el("div", label, "verdict " + cls), el("p", d.summary), tags, list,
         el("p", `Live answer in ${took} ms`, "note"), raw);
     } catch (e) {
       if (run === latest) { mood("worry"); out.replaceChildren(el("p", "Could not check: " + e.message)); }
@@ -401,6 +402,8 @@ for (const buy of document.querySelectorAll(".buy")) buy.querySelector("button")
   const view = buy.closest(".view"), input = view.querySelector("input"), button = buy.querySelector("button"), box = buy.querySelector(".receipt");
   if (!input.reportValidity()) return;
   button.disabled = true;
+  // Clear the free answer so it cannot be mistaken for the bought one.
+  view.querySelector(".out").replaceChildren();
   box.replaceChildren(el("p", "Paying and asking through Telegraph…"));
   try {
     const res = await fetch("/api/telegraph?" + new URLSearchParams({ [view.querySelector("form").dataset.param]: input.value }), { method: "POST" });
