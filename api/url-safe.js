@@ -18,6 +18,8 @@ var OFFICIAL_DOMAINS = [
   "chipper.cash",
   "chippercash.com"
 ];
+var BRANDS = [...OFFICIAL_DOMAINS.map((d) => [d.split(".")[0], d]), ["opay", "opayweb.com"]];
+var BAIT = /^(ng|app|login|verify|secure|bonus|wallet|pay|support)/;
 var GLYPHS = { "0": "o", "1": "l", "3": "e", "5": "s", "\u0430": "a", "\u0435": "e", "\u043E": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y", "\u0445": "x", "\u0456": "i" };
 var skeleton = (s) => [...s].map((c) => GLYPHS[c] ?? c).join("").replace(/rn/g, "m").replace(/vv/g, "w");
 function distance(a, b) {
@@ -43,11 +45,10 @@ function phishingScan(input) {
   const official = OFFICIAL_DOMAINS.find((d) => host === d || host.endsWith("." + d));
   if (official) return { status: "official", host, matches: official };
   const labels = host.split(".");
-  for (const d of OFFICIAL_DOMAINS) {
-    const brand = d.split(".")[0];
+  for (const [brand, d] of BRANDS) {
     for (const label of labels.slice(0, -1)) {
       const sk = skeleton(label);
-      const reason = sk === brand && label !== brand ? "lookalike characters" : label === brand ? "brand name on an unlisted domain" : brand.length >= 5 && sk.includes(brand) ? "brand embedded in hostname" : brand.length >= 5 && distance(sk, brand) === 1 ? "one-character typo" : null;
+      const reason = sk === brand && label !== brand ? "lookalike characters" : label === brand || sk.split("-").includes(brand) || sk.startsWith(brand) && BAIT.test(sk.slice(brand.length)) ? "brand name on an unlisted domain" : brand.length >= 5 && sk.includes(brand) ? "brand embedded in hostname" : brand.length >= 5 && distance(sk, brand) === 1 ? "one-character typo" : null;
       if (reason) return { status: "suspicious", host, imitates: d, reason };
     }
   }

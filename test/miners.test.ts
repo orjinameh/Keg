@@ -30,6 +30,9 @@ test("phishing", () => {
   assert.equal(s("https://paystack.com@evil-flutterwave.net"), "suspicious");
   assert.equal(s("f1utterwave.com"), "suspicious");
   assert.equal(s("example.org"), "no_match");
+  for (const h of ["opay.vercel.app", "opay-bonus.com", "opaylogin.net", "0pay.ng", "kuda-verify.com"]) assert.equal(s(h), "suspicious", h);
+  assert.equal(s("https://www.opayweb.com/about-us"), "official");
+  for (const h of ["opaque.com", "copay.org", "topayments.com"]) assert.equal(s(h), "no_match", h);
 });
 
 test("ramp spread drops stale and crossed quotes", () => {

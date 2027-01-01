@@ -63,6 +63,9 @@ export const OFFICIAL_DOMAINS = [
   "paystack.com", "flutterwave.com", "moniepoint.com", "opayweb.com", "kuda.com", "palmpay.com",
   "yellowcard.io", "quidax.com", "quidax.io", "luno.com", "chipper.cash", "chippercash.com",
 ];
+// A brand is normally its domain name; OPay's domain is opayweb.com, so it is listed separately.
+const BRANDS = [...OFFICIAL_DOMAINS.map((d) => [d.split(".")[0], d]), ["opay", "opayweb.com"]];
+const BAIT = /^(ng|app|login|verify|secure|bonus|wallet|pay|support)/;
 const GLYPHS: Record<string, string> = { "0": "o", "1": "l", "3": "e", "5": "s", "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i" };
 const skeleton = (s: string) => [...s].map((c) => GLYPHS[c] ?? c).join("").replace(/rn/g, "m").replace(/vv/g, "w");
 
@@ -90,13 +93,12 @@ export function phishingScan(input: { url: string }) {
   const official = OFFICIAL_DOMAINS.find((d) => host === d || host.endsWith("." + d));
   if (official) return { status: "official", host, matches: official };
   const labels = host.split(".");
-  for (const d of OFFICIAL_DOMAINS) {
-    const brand = d.split(".")[0];
+  for (const [brand, d] of BRANDS) {
     for (const label of labels.slice(0, -1)) {
       const sk = skeleton(label);
       const reason =
         sk === brand && label !== brand ? "lookalike characters" :
-        label === brand ? "brand name on an unlisted domain" :
+        label === brand || sk.split("-").includes(brand) || (sk.startsWith(brand) && BAIT.test(sk.slice(brand.length))) ? "brand name on an unlisted domain" :
         brand.length >= 5 && sk.includes(brand) ? "brand embedded in hostname" :
         brand.length >= 5 && distance(sk, brand) === 1 ? "one-character typo" : null;
       if (reason) return { status: "suspicious", host, imitates: d, reason };
