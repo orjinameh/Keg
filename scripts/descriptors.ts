@@ -9,7 +9,7 @@ const miners = [
   {
     file: "keg-url-safe.yaml", id: 914571, slug: "keg-url-guard", name: "Keg URL Guard", path: "/api/url-safe",
     intent: "URL_SAFE_GENERAL", param: "url", example: "paystack-verify.com", label: "verdict",
-    about: "Is this URL safe: checked against OpenPhish, CERT Polska, URLhaus and Cloudflare security DNS, then for imitations of Nigerian payment brands. detections counts the sources flagging it. Returns Safe, Suspicious, Malicious or Unknown. No language model.",
+    about: "Is this URL safe: checked against OpenPhish, CERT Polska and Cloudflare security DNS, then for imitations of Nigerian payment brands. detections counts the sources flagging it. Returns Safe, Suspicious, Malicious or Unknown. No language model.",
     out: `    url: { type: string }
     verdict: { type: string, enum: [Safe, Suspicious, Malicious, Unknown] }
     detections: { type: integer }

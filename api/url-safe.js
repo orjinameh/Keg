@@ -65,8 +65,7 @@ function reply(res, status, body) {
 // packages/miners/src/host/url-safe.ts
 var FEEDS = [
   { name: "OpenPhish", url: "https://openphish.com/feed.txt" },
-  { name: "CERT Polska", url: "https://hole.cert.pl/domains/v2/domains.txt" },
-  { name: "URLhaus", url: "https://urlhaus.abuse.ch/downloads/text_online/" }
+  { name: "CERT Polska", url: "https://hole.cert.pl/domains/v2/domains.txt" }
 ];
 var DNS_SOURCE = "Cloudflare security DNS";
 var TTL_MS = 10 * 6e4;

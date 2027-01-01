@@ -1,11 +1,10 @@
-// URL_SAFE_GENERAL: three published threat feeds, a security DNS filter, and Keg's fintech lookalike rules.
+// URL_SAFE_GENERAL: two published threat feeds, a security DNS filter, and Keg's fintech lookalike rules.
 import { phishingScan } from "../miners.ts";
 import { reply, param } from "./http.ts";
 
 const FEEDS = [
   { name: "OpenPhish", url: "https://openphish.com/feed.txt" },
   { name: "CERT Polska", url: "https://hole.cert.pl/domains/v2/domains.txt" },
-  { name: "URLhaus", url: "https://urlhaus.abuse.ch/downloads/text_online/" },
 ];
 const DNS_SOURCE = "Cloudflare security DNS";
 const TTL_MS = 10 * 60_000;
