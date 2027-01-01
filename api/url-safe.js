@@ -65,8 +65,10 @@ function reply(res, status, body) {
 // packages/miners/src/host/url-safe.ts
 var FEEDS = [
   { name: "OpenPhish", url: "https://openphish.com/feed.txt" },
-  { name: "CERT Polska", url: "https://hole.cert.pl/domains/v2/domains.txt" }
+  { name: "CERT Polska", url: "https://hole.cert.pl/domains/v2/domains.txt" },
+  { name: "URLhaus", url: "https://urlhaus.abuse.ch/downloads/text_online/" }
 ];
+var DNS_SOURCE = "Cloudflare security DNS";
 var TTL_MS = 10 * 6e4;
 var cache = /* @__PURE__ */ new Map();
 var norm = (u) => u.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/\/+$/, "");
@@ -87,6 +89,14 @@ async function feed(f) {
   cache.set(f.name, entry);
   return entry;
 }
+async function dns(server, host) {
+  const res = await fetch(`https://${server}/dns-query?name=${encodeURIComponent(host)}&type=A`, {
+    headers: { accept: "application/dns-json" },
+    signal: AbortSignal.timeout(4e3)
+  });
+  if (!res.ok) throw new Error(`${server} HTTP ${res.status}`);
+  return await res.json();
+}
 async function handler(req, res) {
   const url = param(req, "url");
   if (!url) return reply(res, 400, { error: "url is required" });
@@ -94,7 +104,12 @@ async function handler(req, res) {
   if (scan.status === "invalid") return reply(res, 400, { error: scan.reason });
   const host = hostOf(url);
   const parents = host.split(".").map((_, i, a) => a.slice(i).join(".")).filter((h) => h.includes("."));
-  const results = await Promise.allSettled(FEEDS.map(feed));
+  const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+  const [results, plain, filtered] = await Promise.all([
+    Promise.allSettled(FEEDS.map(feed)),
+    isIp ? null : dns("cloudflare-dns.com", host).catch(() => null),
+    isIp ? null : dns("security.cloudflare-dns.com", host).catch(() => null)
+  ]);
   const checked = [];
   const flagged = [];
   results.forEach((r, i) => {
@@ -103,17 +118,22 @@ async function handler(req, res) {
     if (r.value.urls.has(norm(url)) || parents.some((h) => r.value.hosts.has(h))) flagged.push(FEEDS[i].name);
   });
   if (!checked.length) return reply(res, 503, { error: "no phishing feed could be read" });
+  if (filtered) {
+    checked.push(DNS_SOURCE);
+    if (filtered.Answer?.some((x) => x.data === "0.0.0.0")) flagged.push(DNS_SOURCE);
+  }
+  const resolves = isIp || Boolean(plain?.Answer?.length);
   let verdict = "Unknown";
-  let why = "It is on none of the feeds checked and imitates no brand in the list. That does not prove it is safe.";
+  let why = plain ? `${host} does not resolve, so there is nothing to judge.` : "DNS could not be checked.";
   if (flagged.length) {
     verdict = "Malicious";
-    why = `Listed by ${flagged.join(" and ")}.`;
+    why = `${flagged.length} of ${checked.length} sources flag it: ${flagged.join(", ")}.`;
   } else if (scan.status === "suspicious") {
     verdict = "Suspicious";
-    why = `It appears to imitate ${scan.imitates} (${scan.reason}), though no feed lists it.`;
-  } else if (scan.status === "official") {
+    why = `It appears to imitate ${scan.imitates} (${scan.reason}), though none of ${checked.length} sources lists it.`;
+  } else if (scan.status === "official" || resolves) {
     verdict = "Safe";
-    why = `It is on the official domain ${scan.matches} and no feed lists it.`;
+    why = `0 of ${checked.length} sources flag it (${checked.join(", ")}). A new threat may not be listed yet.`;
   }
   reply(res, 200, {
     url,

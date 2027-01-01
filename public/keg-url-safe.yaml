@@ -4,7 +4,7 @@ id: 914571
 slug: keg-url-guard
 protocol: generic
 name: Keg URL Guard
-description: "Is this URL safe: checked against the OpenPhish and CERT Polska feeds, then for imitations of Nigerian payment brands. detections counts the feeds listing it. A URL on no list is Unknown, not Safe. No language model."
+description: "Is this URL safe: checked against OpenPhish, CERT Polska, URLhaus and Cloudflare security DNS, then for imitations of Nigerian payment brands. detections counts the sources flagging it. Returns Safe, Suspicious, Malicious or Unknown. No language model."
 base_url: https://keg-telegraph.vercel.app
 docs:
   website: https://keg-telegraph.vercel.app
@@ -19,7 +19,7 @@ endpoints:
   - path: /api/url-safe
     external_path: /api/url-safe
     method: GET
-    description: "Is this URL safe: checked against the OpenPhish and CERT Polska feeds, then for imitations of Nigerian payment brands. detections counts the feeds listing it. A URL on no list is Unknown, not Safe. No language model."
+    description: "Is this URL safe: checked against OpenPhish, CERT Polska, URLhaus and Cloudflare security DNS, then for imitations of Nigerian payment brands. detections counts the sources flagging it. Returns Safe, Suspicious, Malicious or Unknown. No language model."
     intents: [URL_SAFE_GENERAL]
     params:
       query:
