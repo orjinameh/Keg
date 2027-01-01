@@ -1,12 +1,15 @@
-// Buys one answer from Keg's sanctions miner over Telegraph, paid from the Anjoman account behind TELEGRAPH_API_KEY.
+// Buys one answer from one of Keg's two miners over Telegraph, paid from the Anjoman account behind TELEGRAPH_API_KEY.
 // The key stays on the server. Request shape as in @telegraphprotocol/telegraph-protocol-mcp 2.4.5 (key mode).
 const API = "https://backend.telegraphprotocol.com";
-const MINER = "keg-sanctions-screen";
-const INTENT = "SANCTIONS_SCREENING_MATCH_GENERAL";
+const MINERS = {
+  name: { slug: "keg-sanctions-screen", intent: "SANCTIONS_SCREENING_MATCH_GENERAL", max: 100 },
+  url: { slug: "keg-url-guard", intent: "URL_SAFE_GENERAL", max: 500 },
+};
 // Visitors can only buy while the account's total ask spending is under this, so the button cannot empty it.
 const CAP_USD = Number(process.env.TELEGRAPH_CAP_USD ?? 1);
-// x402 pays with its own on-chain transfer for each ask; escrow is charged later, together with other asks.
-const PAY = process.env.TELEGRAPH_PAY === "escrow" ? {} : { paymentMethod: "x402", network: "evm" };
+// Paid from the account's escrow balance, which Telegraph charges later in a batch. An email account cannot use
+// x402 on EVM (Telegraph answers 403), so there is no separate transaction per ask. No payment fields means escrow.
+const PAY = {};
 const GAP_MS = 5000;
 let last = 0;
 
@@ -35,15 +38,18 @@ export default async function handler(req, res) {
   if (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin") return json(res, 403, { error: "only this site can buy answers" });
   const key = process.env.TELEGRAPH_API_KEY;
   if (!key) return json(res, 503, { error: "Telegraph buying is not set up on this server" });
-  const name = String(new URL(req.url, "http://x").searchParams.get("name") ?? "").trim();
-  if (!name || name.length > 100) return json(res, 400, { error: "name is required (max 100 characters)" });
+  const query = new URL(req.url, "http://x").searchParams;
+  const field = query.has("url") ? "url" : "name";
+  const miner = MINERS[field];
+  const value = String(query.get(field) ?? "").trim();
+  if (!value || value.length > miner.max) return json(res, 400, { error: `${field} is required (max ${miner.max} characters)` });
   if (Date.now() - last < GAP_MS) return json(res, 429, { error: "one purchase every few seconds; try again shortly" });
   last = Date.now();
   try {
     const spent = Number((await call("/asks/summary", key)).costUsd);
     // An unreadable total stops the purchase rather than spending blind.
     if (!(spent < CAP_USD)) return json(res, 402, { error: "the demo's Telegraph budget is used up; the free check still works" });
-    const data = await call(`/engine/ask/${MINER}`, key, { intent: INTENT, params: { name }, ...PAY });
+    const data = await call(`/engine/ask/${miner.slug}`, key, { intent: miner.intent, params: { [field]: value }, ...PAY });
     const r = data.result && typeof data.result === "object" ? data.result : {};
     // Only a field named as a transaction counts; other 32-byte hashes are not transactions.
     const tx = JSON.stringify([data.receipt, r.payments]).match(/"(?:transaction|tx_?hash|transaction_?hash)":"(0x[0-9a-f]{64})"/i)?.[1] ?? null;

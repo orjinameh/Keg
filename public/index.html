@@ -187,7 +187,7 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <div class="split">
 <div class="card"><h2>Is this link safe?</h2><p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then opens the page to follow redirects and look for password or recovery-phrase boxes.</p>
 <form data-api="url-safe" data-param="url"><input name="q" aria-label="Paste a link or domain" placeholder="Paste a link or domain" maxlength="200" required><button class="btn coral">Check link</button></form>
-<div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Page scripts never run, so content drawn by scripts is not seen.</p></div>
+<div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Page scripts never run, so content drawn by scripts is not seen.</p><div class="buy"><button type="button" class="btn dark">Buy this answer over Telegraph</button><p class="note">The button above asks the miner directly and is free. This one pays test USDC through Telegraph and asks the same miner.</p><div class="receipt" aria-live="polite"></div></div></div>
 <div class="card result"><svg class="mascot mood-calm" width="160" height="180" viewBox="-8 0 176 180" aria-hidden="true"><ellipse cx="80" cy="175" rx="74" ry="11" fill="url(#shade)"/>
 <g class="bob">
 <g fill="none" stroke="#141414" stroke-linecap="round"><path d="M60 148v19M100 148v19" stroke-width="9"/></g>
@@ -397,14 +397,13 @@ for (const form of document.querySelectorAll("form[data-api]")) {
   });
 }
 
-const buy = document.querySelector(".buy");
-buy.querySelector("button").addEventListener("click", async () => {
-  const input = document.querySelector("#name input"), button = buy.querySelector("button"), box = buy.querySelector(".receipt");
+for (const buy of document.querySelectorAll(".buy")) buy.querySelector("button").addEventListener("click", async () => {
+  const view = buy.closest(".view"), input = view.querySelector("input"), button = buy.querySelector("button"), box = buy.querySelector(".receipt");
   if (!input.reportValidity()) return;
   button.disabled = true;
   box.replaceChildren(el("p", "Paying and asking through Telegraph…"));
   try {
-    const res = await fetch("/api/telegraph?" + new URLSearchParams({ name: input.value }), { method: "POST" });
+    const res = await fetch("/api/telegraph?" + new URLSearchParams({ [view.querySelector("form").dataset.param]: input.value }), { method: "POST" });
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
     const row = (k, v) => { const p = el("p", ""); p.append(el("b", k), el("span", v)); return p; };
