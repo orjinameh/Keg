@@ -1,5 +1,5 @@
 // URL_SAFE_GENERAL: two published threat feeds, a security DNS filter, and Keg's fintech lookalike rules.
-import { phishingScan } from "../miners.ts";
+import { phishingScan, sharedHost } from "../miners.ts";
 import { reply, param } from "./http.ts";
 
 const FEEDS = [
@@ -69,6 +69,7 @@ export default async function handler(req: any, res: any) {
   }
   const resolves = isIp || Boolean(plain?.Answer?.length);
 
+  const shared = sharedHost(host);
   let verdict = "Unknown";
   let why = plain ? `${host} does not resolve, so there is nothing to judge.` : "DNS could not be checked.";
   if (flagged.length) {
@@ -77,6 +78,11 @@ export default async function handler(req: any, res: any) {
   } else if (scan.status === "suspicious") {
     verdict = "Suspicious";
     why = `It appears to imitate ${scan.imitates} (${scan.reason}), though none of ${checked.length} sources lists it.`;
+  } else if (shared?.word) {
+    verdict = "Suspicious";
+    why = `It uses the money-related name "${shared.word}" on ${shared.platform}, where anyone can publish. None of ${checked.length} sources lists it yet.`;
+  } else if (shared) {
+    why = `Anyone can publish on ${shared.platform}. None of ${checked.length} sources lists it, but that is not enough to call it safe.`;
   } else if (scan.status === "official" || resolves) {
     verdict = "Safe";
     why = `0 of ${checked.length} sources flag it (${checked.join(", ")}). A new threat may not be listed yet.`;

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { addressOf, keccak256, newKey, recover, sign } from "../packages/miners/src/crypto.ts";
-import { auditSla, nubanCheckDigit, phishingScan, rampSpread, screen, verifyNuban } from "../packages/miners/src/miners.ts";
+import { auditSla, nubanCheckDigit, phishingScan, rampSpread, screen, sharedHost, verifyNuban } from "../packages/miners/src/miners.ts";
 import { build } from "../scripts/vectors.ts";
 import { checkRows, makeRows } from "../scripts/evalpool.ts";
 
@@ -33,6 +33,13 @@ test("phishing", () => {
   for (const h of ["opay.vercel.app", "opay-bonus.com", "opaylogin.net", "0pay.ng", "kuda-verify.com"]) assert.equal(s(h), "suspicious", h);
   assert.equal(s("https://www.opayweb.com/about-us"), "official");
   for (const h of ["opaque.com", "copay.org", "topayments.com"]) assert.equal(s(h), "no_match", h);
+});
+
+test("free hosting is never vouched for", () => {
+  for (const h of ["pi.vercel.app", "pinet.vercel.app", "safeexchange.vercel.app"]) assert.ok(sharedHost(h)?.word, h);
+  assert.equal(sharedHost("my-portfolio.vercel.app")?.word, undefined);
+  assert.equal(sharedHost("spiral.netlify.app")?.word, undefined);
+  for (const h of ["google.com", "vercel.app", "notvercel.app"]) assert.equal(sharedHost(h), null, h);
 });
 
 test("ramp spread drops stale and crossed quotes", () => {

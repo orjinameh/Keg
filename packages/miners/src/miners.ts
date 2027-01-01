@@ -107,6 +107,25 @@ export function phishingScan(input: { url: string }) {
   return { status: "no_match", host, note: "No imitation of a listed brand. This is not a safety guarantee." };
 }
 
+// Free hosting: anyone can publish a subdomain in minutes, so an unlisted one is never vouched for.
+const SHARED_HOSTS = [
+  "vercel.app", "netlify.app", "pages.dev", "workers.dev", "r2.dev", "github.io", "web.app", "firebaseapp.com",
+  "onrender.com", "herokuapp.com", "railway.app", "fly.dev", "replit.app", "repl.co", "glitch.me", "surge.sh",
+  "lovable.app", "framer.app", "framer.website", "webflow.io", "wixsite.com", "weebly.com", "godaddysites.com",
+  "blogspot.com", "wordpress.com", "carrd.co", "000webhostapp.com", "ngrok-free.app", "trycloudflare.com",
+];
+const MONEY_WORDS = /exchange|wallet|airdrop|claim|verify|login|bonus|giveaway|reward|bank|pay|swap|invest|mining|recover|kyc/;
+const PI_NAMES = ["pi", "pinet", "minepi", "pinetwork"];
+
+/** Returns null unless the host is a subdomain of a free hosting service. */
+export function sharedHost(host: string) {
+  const platform = SHARED_HOSTS.find((h) => host.endsWith("." + h));
+  if (!platform) return null;
+  const name = host.slice(0, -platform.length - 1);
+  const word = name.split(/[.-]/).find((t) => PI_NAMES.includes(t)) ?? name.match(MONEY_WORDS)?.[0];
+  return { platform, word };
+}
+
 // ---------- 4. Sanctions ----------
 export interface Listed { id: string; name: string; dob?: string; list: string }
 const tokens = (s: string) =>

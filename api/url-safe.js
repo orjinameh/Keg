@@ -54,6 +54,46 @@ function phishingScan(input) {
   }
   return { status: "no_match", host, note: "No imitation of a listed brand. This is not a safety guarantee." };
 }
+var SHARED_HOSTS = [
+  "vercel.app",
+  "netlify.app",
+  "pages.dev",
+  "workers.dev",
+  "r2.dev",
+  "github.io",
+  "web.app",
+  "firebaseapp.com",
+  "onrender.com",
+  "herokuapp.com",
+  "railway.app",
+  "fly.dev",
+  "replit.app",
+  "repl.co",
+  "glitch.me",
+  "surge.sh",
+  "lovable.app",
+  "framer.app",
+  "framer.website",
+  "webflow.io",
+  "wixsite.com",
+  "weebly.com",
+  "godaddysites.com",
+  "blogspot.com",
+  "wordpress.com",
+  "carrd.co",
+  "000webhostapp.com",
+  "ngrok-free.app",
+  "trycloudflare.com"
+];
+var MONEY_WORDS = /exchange|wallet|airdrop|claim|verify|login|bonus|giveaway|reward|bank|pay|swap|invest|mining|recover|kyc/;
+var PI_NAMES = ["pi", "pinet", "minepi", "pinetwork"];
+function sharedHost(host) {
+  const platform = SHARED_HOSTS.find((h) => host.endsWith("." + h));
+  if (!platform) return null;
+  const name = host.slice(0, -platform.length - 1);
+  const word = name.split(/[.-]/).find((t) => PI_NAMES.includes(t)) ?? name.match(MONEY_WORDS)?.[0];
+  return { platform, word };
+}
 
 // packages/miners/src/host/http.ts
 var param = (req, name) => new URL(req.url, "http://localhost").searchParams.get(name)?.trim() ?? "";
@@ -123,6 +163,7 @@ async function handler(req, res) {
     if (filtered.Answer?.some((x) => x.data === "0.0.0.0")) flagged.push(DNS_SOURCE);
   }
   const resolves = isIp || Boolean(plain?.Answer?.length);
+  const shared = sharedHost(host);
   let verdict = "Unknown";
   let why = plain ? `${host} does not resolve, so there is nothing to judge.` : "DNS could not be checked.";
   if (flagged.length) {
@@ -131,6 +172,11 @@ async function handler(req, res) {
   } else if (scan.status === "suspicious") {
     verdict = "Suspicious";
     why = `It appears to imitate ${scan.imitates} (${scan.reason}), though none of ${checked.length} sources lists it.`;
+  } else if (shared?.word) {
+    verdict = "Suspicious";
+    why = `It uses the money-related name "${shared.word}" on ${shared.platform}, where anyone can publish. None of ${checked.length} sources lists it yet.`;
+  } else if (shared) {
+    why = `Anyone can publish on ${shared.platform}. None of ${checked.length} sources lists it, but that is not enough to call it safe.`;
   } else if (scan.status === "official" || resolves) {
     verdict = "Safe";
     why = `0 of ${checked.length} sources flag it (${checked.join(", ")}). A new threat may not be listed yet.`;

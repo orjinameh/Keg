@@ -273,7 +273,7 @@ for (const form of document.querySelectorAll("form[data-api]")) {
       const tags = el("div", "", "tags");
       if (form.dataset.api === "url-safe") {
         label = d.verdict;
-        [cls, face] = { Safe: ["good", "glad"], Suspicious: ["warn", "worry"], Malicious: ["bad", "alarm"] }[d.verdict] || ["none", "calm"];
+        [cls, face] = { Safe: ["good", "glad"], Suspicious: ["warn", "worry"], Malicious: ["bad", "alarm"] }[d.verdict] || ["none", "worry"];
         for (const s of d.sources_checked || []) tags.append(el("span", s, (d.flagged_by || []).includes(s) ? "hit" : ""));
       } else {
         [label, cls] = d.matched ? ["Potential match", "bad"] : ["No match", "good"];

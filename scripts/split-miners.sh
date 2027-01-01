@@ -61,8 +61,10 @@ Descriptor: https://keg-telegraph.vercel.app/keg-url-safe.yaml
 
 1. Listed by OpenPhish, CERT Polska or Cloudflare security DNS: **Malicious**.
 2. Not listed, but imitates a Nigerian payment or crypto brand in its list: **Suspicious**.
-3. On an official brand domain, or resolves and is not listed: **Safe**.
-4. Does not resolve, or DNS could not be checked: **Unknown**.
+3. Not listed, on free hosting such as vercel.app, with a money-related name: **Suspicious**.
+4. Any other unlisted site on free hosting: **Unknown**, because anyone can publish there.
+5. On an official brand domain, or resolves and is not listed: **Safe**.
+6. Does not resolve, or DNS could not be checked: **Unknown**.
 
 Errors: 400 for a missing or malformed URL, 503 if no phishing feed can be read.
 
