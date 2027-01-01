@@ -58,6 +58,9 @@ input{flex:1 1 14rem;min-width:0;border:3px solid var(--ink);border-radius:14px;
 @keyframes hunt{25%{transform:translate(-6px,-10px)}50%{transform:translate(-12px,-2px)}75%{transform:translate(-4px,5px)}}
 @keyframes dot{40%{transform:translateY(-7px)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.buy{border-top:3px dashed #14141433;margin-top:16px;padding-top:16px}.buy .btn:disabled{opacity:.6;cursor:wait}
+.slip{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:14px;animation:rise .35s;overflow-wrap:anywhere}
+.slip h3{margin:0 0 6px}.slip p{display:flex;gap:10px;margin:0;padding:6px 0;border-top:2px solid #1414141a;font-size:.88rem}.slip b{flex:none;width:4.5rem}.slip span{min-width:0}
 details{text-align:left}summary{cursor:pointer}pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border-radius:10px;padding:10px;font-size:.75rem}
 dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(420px,100%);border:0;border-left:3px solid var(--ink);padding:20px;background:var(--paper);color:var(--ink)}
 dialog[open]{animation:slide .25s ease-out}dialog::backdrop{background:#14141455;backdrop-filter:blur(3px)}
@@ -214,7 +217,7 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <div class="split">
 <div class="card"><h2>Is this name sanctioned?</h2><p>Screens a snapshot of the US OFAC SDN list, tolerating word order, small spelling differences and left-out middle names.</p>
 <form data-api="sanctions" data-param="name"><input name="q" aria-label="Person or company name" placeholder="Person or company name" maxlength="200" required><button class="btn coral">Screen name</button></form>
-<div class="chips"><button type="button">Vladimir Putin</button><button type="button">Ada Lovelace</button></div><p class="note">Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</p></div>
+<div class="chips"><button type="button">Vladimir Putin</button><button type="button">Ada Lovelace</button></div><p class="note">Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</p><div class="buy"><button type="button" class="btn dark">Buy this answer over Telegraph</button><p class="note">The button above asks the miner directly and is free. This one pays test USDC through Telegraph and asks the same miner.</p><div class="receipt" aria-live="polite"></div></div></div>
 <div class="card result"><svg class="scene small" viewBox="0 0 340 280" aria-hidden="true">
 <path d="M52 44C110 2 280 10 310 80s18 176-70 184-214 14-226-70 4-120 38-150Z" fill="#ffd23f" opacity=".2"/>
 <defs><clipPath id="win"><rect x="92" y="60" width="216" height="196"/></clipPath></defs>
@@ -393,5 +396,28 @@ for (const form of document.querySelectorAll("form[data-api]")) {
     form.requestSubmit();
   });
 }
+
+const buy = document.querySelector(".buy");
+buy.querySelector("button").addEventListener("click", async () => {
+  const input = document.querySelector("#name input"), button = buy.querySelector("button"), box = buy.querySelector(".receipt");
+  if (!input.reportValidity()) return;
+  button.disabled = true;
+  box.replaceChildren(el("p", "Paying and asking through Telegraph…"));
+  try {
+    const res = await fetch("/api/telegraph?" + new URLSearchParams({ name: input.value }), { method: "POST" });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+    const row = (k, v) => { const p = el("p", ""); p.append(el("b", k), el("span", v)); return p; };
+    const answer = d.answer && typeof d.answer === "object" ? d.answer.summary || JSON.stringify(d.answer) : String(d.answer ?? "No answer returned");
+    const card = el("div", "", "slip");
+    card.append(el("h3", "Telegraph receipt"), row("Miner", d.miner ? `${d.miner} (id ${d.miner_id})` : String(d.miner_id ?? "not named")),
+      row("Paid", d.cost_usd == null ? "not reported yet" : `$${d.cost_usd}`), row("Signal", d.signal_hash || "none returned"), row("Answer", answer));
+    box.replaceChildren(card);
+  } catch (e) {
+    box.replaceChildren(el("p", "Not bought: " + e.message));
+  } finally {
+    button.disabled = false;
+  }
+});
 </script>
 </body></html>
