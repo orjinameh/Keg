@@ -329,7 +329,7 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <g transform="translate(180 40)"><g class="node" style="animation-delay:0.00s"><circle cy="3" r="25" fill="#141414"/><circle r="25" fill="#ffd23f" stroke="#141414" stroke-width="3"/><g fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-9-7h18M-9 0h18M-9 7h11"/></g></g><text y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#141414">SDN list</text></g><g transform="translate(294 217)"><g class="node" style="animation-delay:0.60s"><circle cy="3" r="25" fill="#141414"/><circle r="25" fill="#bfe3ff" stroke="#141414" stroke-width="3"/><g fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 8l6-16 6 16M-8 3h8M5 8V0q5-4 6 1v7"/></g></g><text y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#141414">Spelling</text></g><g transform="translate(66 217)"><g class="node" style="animation-delay:1.20s"><circle cy="3" r="25" fill="#141414"/><circle r="25" fill="#a7e8b0" stroke="#141414" stroke-width="3"/><g fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-9-5h15M2-10l6 5-6 5M9 6H-6M-2 1l-6 5 6 5"/></g></g><text y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#141414">Word order</text></g>
 </svg><p><b>Keg is screening the list</b><span class="dots"><i></i><i></i><i></i></span></p></div></template>
 <dialog><div class="top"><h2>Proofs</h2><form method="dialog" style="margin:0"><button class="btn" aria-label="Close">✕</button></form></div>
-<p>Recorded runs, each linking to its evidence.</p><article><b>Sanctions miner</b><p>SANCTIONS_SCREENING_MATCH_GENERAL</p><footer><span>REGISTERED · #7906</span><a href="/keg-sanctions.yaml" target="_blank" rel="noopener">descriptor ↗</a></footer></article><article><b>Telegraph request: sanctions</b><p>Answered by miner 5241 · $0.02</p><footer><span>1 JAN</span><a href="https://github.com/orjinameh/Keg/blob/main/logs/mcp/2027-01-01T04-04-37-360Z.json" target="_blank" rel="noopener">0xe840aa…8957 ↗</a></footer></article><article><b>Telegraph request: link</b><p>Answered by miner 7777 · $0.04</p><footer><span>1 JAN</span><a href="https://github.com/orjinameh/Keg/blob/main/logs/mcp/2027-01-01T04-00-17-930Z.json" target="_blank" rel="noopener">0x678f68…76b3 ↗</a></footer></article><article><b>Escrow lock opened</b><p>Keg receipt escrow · 0.1 test USDC</p><footer><span>SEPOLIA</span><a href="https://sepolia.etherscan.io/tx/0x621530a9c6ba82e4667fe1ab3cf1c7ecfe4aa5aa36fb05aaf221b5e897557320" target="_blank" rel="noopener">0x621530…7320 ↗</a></footer></article><article><b>Escrow contract</b><p>KegEscrow</p><footer><span>SEPOLIA</span><a href="https://sepolia.etherscan.io/address/0x3c6180964bb606d12c25D65E2CcF1E998deCC4f0" target="_blank" rel="noopener">0x3c6180…C4f0 ↗</a></footer></article></dialog>
+<h3>Your runs</h3><p>Saved only in this browser.</p><div id="runs"></div><h3>Recorded evidence</h3><article><b>Sanctions miner</b><p>SANCTIONS_SCREENING_MATCH_GENERAL</p><footer><span>REGISTERED · #7906</span><a href="/keg-sanctions.yaml" target="_blank" rel="noopener">descriptor ↗</a></footer></article><article><b>Telegraph request: sanctions</b><p>Answered by miner 5241 · $0.02</p><footer><span>1 JAN</span><a href="https://github.com/orjinameh/Keg/blob/main/logs/mcp/2027-01-01T04-04-37-360Z.json" target="_blank" rel="noopener">0xe840aa…8957 ↗</a></footer></article><article><b>Telegraph request: link</b><p>Answered by miner 7777 · $0.04</p><footer><span>1 JAN</span><a href="https://github.com/orjinameh/Keg/blob/main/logs/mcp/2027-01-01T04-00-17-930Z.json" target="_blank" rel="noopener">0x678f68…76b3 ↗</a></footer></article><article><b>Escrow lock opened</b><p>Keg receipt escrow · 0.1 test USDC</p><footer><span>SEPOLIA</span><a href="https://sepolia.etherscan.io/tx/0x621530a9c6ba82e4667fe1ab3cf1c7ecfe4aa5aa36fb05aaf221b5e897557320" target="_blank" rel="noopener">0x621530…7320 ↗</a></footer></article><article><b>Escrow contract</b><p>KegEscrow</p><footer><span>SEPOLIA</span><a href="https://sepolia.etherscan.io/address/0x3c6180964bb606d12c25D65E2CcF1E998deCC4f0" target="_blank" rel="noopener">0x3c6180…C4f0 ↗</a></footer></article></dialog>
 <footer>Testnet project · <a href="https://github.com/orjinameh/keg-url-guard">URL miner source</a> · <a href="https://github.com/orjinameh/keg-sanctions-screen">Sanctions miner source</a> · <a href="https://github.com/orjinameh/Keg">Full repo</a></footer>
 <script>
 const views = [...document.querySelectorAll(".view")];
@@ -343,6 +343,30 @@ addEventListener("hashchange", route); route();
 const drawer = document.querySelector("dialog");
 document.querySelectorAll("[data-proofs]").forEach((b) => b.addEventListener("click", () => drawer.showModal()));
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const readRuns = () => { try { const r = JSON.parse(localStorage.getItem("keg-runs")); return Array.isArray(r) ? r : []; } catch { return []; } };
+let runs = readRuns();
+function txLink(tx) {
+  const a = el("a", tx.slice(0, 10) + "…" + tx.slice(-6) + " ↗");
+  a.href = "https://sepolia.etherscan.io/tx/" + tx; a.target = "_blank"; a.rel = "noopener";
+  return a;
+}
+function showRuns() {
+  const box = document.getElementById("runs");
+  box.replaceChildren(...runs.map((r) => {
+    const card = el("article", ""), foot = el("footer", "");
+    const tx = /^0x[0-9a-f]{64}$/i.test(r.tx || "") ? r.tx : null;
+    foot.append(el("span", r.cost == null ? "" : "$" + r.cost), tx ? txLink(tx) : el("span", r.escrow ? "escrow, no transaction" : "no transaction"));
+    card.append(el("b", `${r.label}: ${r.input}`), el("p", `${new Date(r.at).toLocaleString()} · ${r.miner || "miner not named"}${r.signal ? " · signal " + r.signal.slice(0, 14) + "…" : ""}`), foot);
+    return card;
+  }));
+  if (!runs.length) box.append(el("p", "Nothing yet. Each check you buy appears here."));
+}
+function saveRun(run) {
+  runs = [run, ...runs].slice(0, 30);
+  try { localStorage.setItem("keg-runs", JSON.stringify(runs)); } catch { /* private window: history lasts until the page closes */ }
+  showRuns();
+}
+showRuns();
 for (const form of document.querySelectorAll("form[data-api]")) {
   const section = form.closest(".view"), result = section.querySelector(".result");
   const out = result.querySelector(".out"), input = form.querySelector("input"), button = form.querySelector("button"), mascot = result.querySelector(".mascot");
@@ -375,8 +399,15 @@ for (const form of document.querySelectorAll("form[data-api]")) {
       const row = (k, v) => { const p = el("p", ""); p.append(el("b", k), el("span", v)); return p; };
       const slip = el("div", "", "slip");
       slip.append(el("h3", "Telegraph receipt"), row("Miner", d.miner ? `${d.miner} (id ${d.miner_id})` : String(d.miner_id ?? "not named")),
-        row("Paid", d.cost_usd == null ? "not reported yet" : `$${d.cost_usd} test USDC, from escrow`), row("Signal", d.signal_hash || "none returned"));
+        row("Paid", d.cost_usd == null ? "not reported yet" : `$${d.cost_usd} test USDC, from ${d.paid_by === "x402" ? "the demo wallet" : "escrow"}`), row("Signal", d.signal_hash || "none returned"));
       if (d.routed) slip.append(row("Note", "Keg's miner is not routable yet, so Telegraph picked this one."));
+      const tx = /^0x[0-9a-f]{64}$/i.test(d.transaction || "") ? d.transaction : null;
+      const chain = row("On chain", tx ? "" : d.paid_by === "escrow" ? "No transaction: paid from escrow, settled later" : "No transaction in the reply");
+      if (tx) chain.lastChild.append(txLink(tx));
+      slip.append(chain);
+      if (d.wallet_error) slip.append(row("Wallet", `Not used: ${d.wallet_error}`));
+      if (d.failed) slip.append(row("Problem", d.failed));
+      saveRun({ at: new Date().toISOString(), input: input.value, label: d.failed ? "Failed" : label, miner: d.miner || "", cost: d.cost_usd, tx, signal: d.signal_hash || "", escrow: d.paid_by === "escrow" });
       const raw = el("details", "");
       raw.append(el("summary", "Full receipt"), el("pre", JSON.stringify(d, null, 2)));
       slip.append(raw);
