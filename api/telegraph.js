@@ -3,8 +3,10 @@
 const API = "https://backend.telegraphprotocol.com";
 const MINER = "keg-sanctions-screen";
 const INTENT = "SANCTIONS_SCREENING_MATCH_GENERAL";
-// Visitors can only spend down to this balance, so the button cannot empty the account.
-const RESERVE_USD = Number(process.env.TELEGRAPH_RESERVE_USD ?? 1);
+// Visitors can only buy while the account's total ask spending is under this, so the button cannot empty it.
+const CAP_USD = Number(process.env.TELEGRAPH_CAP_USD ?? 1);
+// x402 pays with its own on-chain transfer for each ask; escrow is charged later, together with other asks.
+const PAY = process.env.TELEGRAPH_PAY === "escrow" ? {} : { paymentMethod: "x402", network: "evm" };
 const GAP_MS = 5000;
 let last = 0;
 
@@ -38,12 +40,15 @@ export default async function handler(req, res) {
   if (Date.now() - last < GAP_MS) return json(res, 429, { error: "one purchase every few seconds; try again shortly" });
   last = Date.now();
   try {
-    const balance = Number((await call("/engine/escrow/balance", key)).effectiveBalance);
-    // An unreadable balance stops the purchase rather than spending blind.
-    if (!(balance > RESERVE_USD)) return json(res, 402, { error: "the demo's Telegraph budget is used up; the free check still works" });
-    const data = await call(`/engine/ask/${MINER}`, key, { intent: INTENT, params: { name } });
+    const spent = Number((await call("/asks/summary", key)).costUsd);
+    // An unreadable total stops the purchase rather than spending blind.
+    if (!(spent < CAP_USD)) return json(res, 402, { error: "the demo's Telegraph budget is used up; the free check still works" });
+    const data = await call(`/engine/ask/${MINER}`, key, { intent: INTENT, params: { name }, ...PAY });
     const r = data.result && typeof data.result === "object" ? data.result : {};
+    // Only a field named as a transaction counts; other 32-byte hashes are not transactions.
+    const tx = JSON.stringify([data.receipt, r.payments]).match(/"(?:transaction|tx_?hash|transaction_?hash)":"(0x[0-9a-f]{64})"/i)?.[1] ?? null;
     json(res, 200, {
+      transaction: tx, paid_by: PAY.paymentMethod ?? "escrow", receipt: data.receipt ?? null, payments: r.payments ?? null,
       miner: r.miner_name ?? null, miner_id: r.miner_id ?? null, cost_usd: r.cost_usd ?? null,
       signal_hash: r.signal_hash ?? null, answer: r.result ?? null,
     });

@@ -412,6 +412,12 @@ buy.querySelector("button").addEventListener("click", async () => {
     const card = el("div", "", "slip");
     card.append(el("h3", "Telegraph receipt"), row("Miner", d.miner ? `${d.miner} (id ${d.miner_id})` : String(d.miner_id ?? "not named")),
       row("Paid", d.cost_usd == null ? "not reported yet" : `$${d.cost_usd}`), row("Signal", d.signal_hash || "none returned"), row("Answer", answer));
+    const proof = el("p", ""), value = el(d.transaction ? "a" : "span", d.transaction || (d.paid_by === "escrow" ? "none for this ask: escrow is charged later in a batch" : "none found in the reply"));
+    if (d.transaction) { value.href = "https://sepolia.etherscan.io/tx/" + d.transaction; value.target = "_blank"; value.rel = "noopener"; }
+    proof.append(el("b", "On chain"), value);
+    const raw = el("details", "");
+    raw.append(el("summary", "Full receipt"), el("pre", JSON.stringify(d, null, 2)));
+    card.append(proof, raw);
     box.replaceChildren(card);
   } catch (e) {
     box.replaceChildren(el("p", "Not bought: " + e.message));
