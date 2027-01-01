@@ -1,6 +1,7 @@
 // URL_SAFE_GENERAL: two published threat feeds, a security DNS filter, and Keg's fintech lookalike rules.
 import { phishingScan, sharedHost } from "../miners.ts";
 import { reply, param } from "./http.ts";
+import { visit, inspect, domainAge, scripts, destinations } from "./page.ts";
 
 const FEEDS = [
   { name: "OpenPhish", url: "https://openphish.com/feed.txt" },
@@ -48,17 +49,23 @@ export default async function handler(req: any, res: any) {
   const host = hostOf(url);
   const parents = host.split(".").map((_, i, a) => a.slice(i).join(".")).filter((h) => h.includes("."));
   const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
-  const [results, plain, filtered] = await Promise.all([
+  const [results, plain, filtered, page, age] = await Promise.all([
     Promise.allSettled(FEEDS.map(feed)),
     isIp ? null : dns("cloudflare-dns.com", host).catch(() => null),
     isIp ? null : dns("security.cloudflare-dns.com", host).catch(() => null),
+    visit(url).catch(() => null),
+    // Free-hosting subdomains have no registration of their own.
+    isIp || sharedHost(host) ? null : domainAge(host),
   ]);
   const checked: string[] = [];
   const flagged: string[] = [];
   results.forEach((r, i) => {
     if (r.status !== "fulfilled") return;
     checked.push(FEEDS[i].name);
-    if (r.value.urls.has(norm(url)) || parents.some((h) => r.value.hosts.has(h))) flagged.push(FEEDS[i].name);
+    // The address a redirect ends on is checked against the same lists.
+    const landed = page ? [page.url.hostname, ...page.url.hostname.split(".").map((_, j, a) => a.slice(j).join("."))] : [];
+    const listed = [...parents, ...landed.filter((h) => h.includes("."))].some((h) => r.value.hosts.has(h));
+    if (listed || r.value.urls.has(norm(url)) || (page && r.value.urls.has(norm(page.url.href)))) flagged.push(FEEDS[i].name);
   });
   // With no feed read, "0 detections" would be untrue, so fail instead.
   if (!checked.length) return reply(res, 503, { error: "no phishing feed could be read" });
@@ -70,6 +77,30 @@ export default async function handler(req: any, res: any) {
   const resolves = isIp || Boolean(plain?.Answer?.length);
 
   const shared = sharedHost(host);
+  const official = scan.status === "official";
+  const endHost = page?.url.hostname ?? host;
+  const moved = endHost.replace(/^www\./, "") !== host.replace(/^www\./, "");
+  const endScan = moved ? phishingScan({ url: endHost }) : null;
+  const seen = page && page.status < 400 ? inspect(page.body) : null;
+  const code = page && seen ? await scripts(page.body, page.url) : "";
+  const sends = page && seen ? destinations(page.body, code, page.url) : null;
+  const takesSecrets = Boolean(seen?.asksForSecret || seen?.asksForPassword);
+  const danger = official ? null
+    : sends?.bot ? `The page's code sends data to ${sends.bot}`
+    : takesSecrets && sends?.outside ? `The page takes a password or recovery phrase and can send data to ${sends.outside}`
+    : seen?.asksForSecret ? "The page asks for a wallet recovery phrase or private key"
+    : seen?.asksForPassword && seen.brand ? `The page mentions ${seen.brand} and asks for a password on an unofficial address`
+    : endScan?.status === "suspicious" ? `It redirects to ${endHost}, which appears to imitate ${endScan.imitates}`
+    : age !== null && age < 30 ? `The domain was registered only ${age} days ago`
+    : null;
+  const checks = [
+    { name: "Threat lists", ok: !flagged.length, result: flagged.length ? `Listed by ${flagged.join(", ")}` : `Not listed by ${checked.length} sources` },
+    { name: "Address", ok: scan.status !== "suspicious" && !shared?.word, result: scan.status === "suspicious" ? `Imitates ${scan.imitates}` : official ? "Official brand domain" : shared ? `Free hosting on ${shared.platform}` : "No brand imitation found" },
+    { name: "Redirects", ok: page ? endScan?.status !== "suspicious" : null, result: !page ? "Page could not be reached" : moved ? `Ends on ${endHost}` : "Stays on the same site" },
+    { name: "Page", ok: seen ? !seen.asksForSecret && !(seen.asksForPassword && seen.brand && !official) : null, result: !seen ? "Page could not be read" : seen.asksForSecret ? "Asks for a recovery phrase or private key" : seen.asksForPassword ? "Has a password box" : "No password or phrase box in its HTML" },
+    { name: "Data sent", ok: !sends ? null : !(sends.bot || (takesSecrets && sends.outside)), result: !sends ? "Page could not be read" : sends.bot ? `Code sends to ${sends.bot}` : sends.outside ? `Can send to ${sends.outside}` : "No bot, webhook or outside form found" },
+    { name: "Domain age", ok: age === null ? null : official || age >= 30, result: age === null ? "Not available" : `Registered ${age.toLocaleString("en")} days ago` },
+  ];
   let verdict = "Unknown";
   let why = plain ? `${host} does not resolve, so there is nothing to judge.` : "DNS could not be checked.";
   if (flagged.length) {
@@ -78,6 +109,9 @@ export default async function handler(req: any, res: any) {
   } else if (scan.status === "suspicious") {
     verdict = "Suspicious";
     why = `It appears to imitate ${scan.imitates} (${scan.reason}), though none of ${checked.length} sources lists it.`;
+  } else if (danger) {
+    verdict = "Suspicious";
+    why = `${danger}. None of ${checked.length} sources lists it.`;
   } else if (shared?.word) {
     verdict = "Suspicious";
     why = `It uses the money-related name "${shared.word}" on ${shared.platform}, where anyone can publish. None of ${checked.length} sources lists it yet.`;
@@ -89,6 +123,6 @@ export default async function handler(req: any, res: any) {
   }
   reply(res, 200, {
     url, verdict, detections: flagged.length, summary: `${verdict}: ${why}`,
-    sources_checked: checked, flagged_by: flagged, checked_at: new Date().toISOString(),
+    sources_checked: checked, flagged_by: flagged, checks, checked_at: new Date().toISOString(),
   });
 }

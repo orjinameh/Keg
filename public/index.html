@@ -44,6 +44,9 @@ input{flex:1 1 14rem;min-width:0;border:3px solid var(--ink);border-radius:14px;
 .verdict{display:inline-block;font-size:1.9rem;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 5px 0 var(--ink);padding:2px 18px;margin:8px 0;animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
 .good{background:var(--mint)}.warn{background:var(--yellow)}.bad{background:var(--coral)}.none{background:#e5e5e5}
 .tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.tags span{border:2px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:.8rem;background:#fff}.tags span.hit{background:var(--coral)}
+.checks{list-style:none;padding:0;margin:0 0 10px;text-align:left}.checks li{display:flex;gap:10px;align-items:baseline;border-bottom:2px solid #1414141a;padding:7px 0;font-size:.9rem}
+.checks li::before{content:"?";flex:none;width:21px;height:21px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.75rem;background:#e5e5e5}
+.checks .ok::before{content:"✓";background:var(--mint)}.checks .no::before{content:"!";background:var(--coral)}.checks b{flex:none;width:6.5rem}
 details{text-align:left}summary{cursor:pointer}pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border-radius:10px;padding:10px;font-size:.75rem}
 dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(420px,100%);border:0;border-left:3px solid var(--ink);padding:20px;background:var(--paper);color:var(--ink)}
 dialog[open]{animation:slide .25s ease-out}dialog::backdrop{background:#14141455;backdrop-filter:blur(3px)}
@@ -168,9 +171,9 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 </section>
 <section class="view" id="link" hidden>
 <div class="split">
-<div class="card"><h2>Is this link safe?</h2><p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then looks for imitations of Nigerian payment brands.</p>
+<div class="card"><h2>Is this link safe?</h2><p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then opens the page to follow redirects and look for password or recovery-phrase boxes.</p>
 <form data-api="url-safe" data-param="url"><input name="q" aria-label="Paste a link or domain" placeholder="Paste a link or domain" maxlength="200" required><button class="btn coral">Check link</button></form>
-<div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Pages are never opened.</p></div>
+<div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Page scripts never run, so content drawn by scripts is not seen.</p></div>
 <div class="card result"><svg class="mascot mood-calm" width="160" height="180" viewBox="-8 0 176 180" aria-hidden="true"><ellipse cx="80" cy="175" rx="74" ry="11" fill="url(#shade)"/>
 <g class="bob">
 <g fill="none" stroke="#141414" stroke-linecap="round"><path d="M60 148v19M100 148v19" stroke-width="9"/></g>
@@ -283,7 +286,13 @@ for (const form of document.querySelectorAll("form[data-api]")) {
       mood(face);
       const raw = document.createElement("details");
       raw.append(el("summary", "Full response"), el("pre", JSON.stringify(d, null, 2)));
-      out.replaceChildren(el("div", label, "verdict " + cls), el("p", d.summary), tags,
+      const list = el("ul", "", "checks");
+      for (const c of d.checks || []) {
+        const li = el("li", "", c.ok === true ? "ok" : c.ok === false ? "no" : "na");
+        li.append(el("b", c.name), el("span", c.result));
+        list.append(li);
+      }
+      out.replaceChildren(el("div", label, "verdict " + cls), el("p", d.summary), tags, list,
         el("p", `Live answer in ${Math.round(performance.now() - start)} ms`, "note"), raw);
     } catch (e) {
       if (run === latest) { mood("worry"); out.replaceChildren(el("p", "Could not check: " + e.message)); }
