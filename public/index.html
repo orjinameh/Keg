@@ -2,97 +2,244 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Keg miners</title>
+<title>Keg: check it before you send</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#141414;--paper:#f4f0e6;--card:#fff;--accent:#ffd23f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:46rem;margin:0 auto;padding:32px 16px 56px}
-h1{font:700 2.4rem/1.1 Georgia,serif;margin:0 0 8px}
-h2{font:700 1.4rem/1.2 Georgia,serif;margin:0 0 4px}
-section{background:var(--card);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:20px;margin-top:28px}
-form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-input{flex:1 1 14rem;min-width:0;border:2px solid var(--ink);padding:10px;font:inherit}
-button{border:2px solid var(--ink);background:var(--accent);color:var(--ink);padding:10px 16px;font:600 1rem system-ui;cursor:pointer}
-.ex button{background:#fff;font-weight:400;font-size:.9rem;padding:4px 10px;margin:0 6px 6px 0}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
-.out:not(:empty){border-top:2px solid var(--ink);margin-top:10px;padding-top:12px}
-.verdict{font:700 1.6rem Georgia,serif;display:inline-block;border:2px solid var(--ink);padding:2px 12px;margin-bottom:8px}
-.bad{background:#ff9d8a}.warn{background:var(--accent)}.good{background:#a7e8b0}.none{background:#e5e5e5}
-pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);padding:10px;font-size:.8rem}
-a{color:var(--ink)}
-footer{margin-top:32px;font-size:.95rem;overflow-wrap:anywhere}
+:root{--ink:#141414;--paper:#f4f0e6;--card:#fffdf6;--yellow:#ffd23f;--coral:#ff9d8a;--mint:#a7e8b0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;background:radial-gradient(60% 50% at 90% 0,#ffd23f26,transparent),radial-gradient(50% 50% at 0 100%,#ff9d8a26,transparent),var(--paper)}
+h1,h2,.brand,.verdict{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px max(16px,calc((100% - 1140px)/2));border-bottom:3px solid var(--ink)}
+.brand{display:flex;gap:10px;align-items:center;font-size:1.35rem;color:var(--ink);text-decoration:none}
+nav{display:flex;gap:4px;order:3;width:100%;justify-content:center}
+nav a{padding:8px 16px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700;white-space:nowrap}
+nav a[aria-current]{background:var(--ink);color:#fff;box-shadow:0 4px 0 #14141455}
+@media(min-width:760px){nav{order:0;width:auto}}
+button,input{font:inherit;color:inherit}
+.btn{display:inline-block;border:3px solid var(--ink);border-radius:14px;padding:11px 20px;font-weight:700;background:#fff;box-shadow:0 5px 0 var(--ink);cursor:pointer;text-decoration:none;color:var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.coral{background:var(--coral)}.dark{background:var(--ink);color:#fff;box-shadow:0 5px 0 #14141466}
+main{flex:1;width:100%;max-width:1172px;margin:0 auto;padding:24px 16px 40px}
+.split{display:grid;gap:28px;align-items:center}
+@media(min-width:860px){.split{grid-template-columns:1fr 1fr}}
+.eyebrow{font:700 .75rem/1 ui-monospace,monospace;letter-spacing:.18em;opacity:.65}
+h1{font-size:clamp(2.6rem,6.4vw,4.6rem);line-height:1.02;margin:14px 0}
+.boxed{display:inline-block;background:var(--yellow);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 5px 0 var(--ink);padding:0 .18em;transform:rotate(-1.5deg)}
+h2{font-size:1.9rem;line-height:1.15;margin:0 0 6px}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.scene{width:100%;height:auto;display:block}.scene.small{max-width:300px;margin:0 auto}
+.stage{background:#fffdf6aa;border:3px solid var(--ink);border-radius:28px;box-shadow:7px 8px 0 var(--ink);padding:8px}
+.cards{display:grid;gap:18px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.cards>*,.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:20px}
+.cards>*{color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s}.cards>*:hover{transform:translateY(-4px)}
+.cards b{display:flex;gap:10px;align-items:center;font-size:1.1rem}.cards i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}
+.cards span{display:block;margin-top:6px;opacity:.75}
+form{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+input{flex:1 1 14rem;min-width:0;border:3px solid var(--ink);border-radius:14px;padding:11px 14px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:2px solid var(--ink);border-radius:99px;background:#fff;padding:4px 13px;font-size:.88rem;cursor:pointer}.chips button:hover{background:var(--yellow)}
+.note{font-size:.85rem;opacity:.7;margin-bottom:0}
+.result{text-align:center;min-height:360px}.mascot{width:150px;height:170px}
+.out{overflow-wrap:anywhere}
+.verdict{display:inline-block;font-size:1.9rem;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 5px 0 var(--ink);padding:2px 18px;margin:8px 0;animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+.good{background:var(--mint)}.warn{background:var(--yellow)}.bad{background:var(--coral)}.none{background:#e5e5e5}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.tags span{border:2px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:.8rem;background:#fff}.tags span.hit{background:var(--coral)}
+details{text-align:left}summary{cursor:pointer}pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border-radius:10px;padding:10px;font-size:.75rem}
+dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(420px,100%);border:0;border-left:3px solid var(--ink);padding:20px;background:var(--paper);color:var(--ink)}
+dialog[open]{animation:slide .25s ease-out}dialog::backdrop{background:#14141455;backdrop-filter:blur(3px)}
+.top{display:flex;justify-content:space-between;align-items:center}
+dialog article{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:14px;margin-top:16px}
+dialog article p{margin:2px 0 10px;opacity:.7;font-size:.88rem;overflow-wrap:anywhere}
+dialog article footer{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #14141433;padding-top:8px;font:700 .75rem ui-monospace,monospace}
+body>footer{border-top:3px solid var(--ink);padding:12px 16px;text-align:center;font-size:.85rem}body>footer a,dialog a{color:var(--ink)}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+svg text{font-family:"DM Sans",system-ui,sans-serif}
+.m{display:none}.mood-calm .calm,.mood-glad .glad,.mood-worry .worry,.mood-alarm .alarm{display:inline}
+.bob{animation:bob 3s ease-in-out infinite}.eyes,.blink{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+.swing{animation:swing 3.6s ease-in-out infinite;transform-origin:262px 92px}
+.lens{animation:lens 3.6s ease-in-out infinite}.stamp{animation:stamp 5s infinite;transform-origin:409px 136px}
+.float{animation:float 3s ease-in-out infinite}.f2{animation-delay:-1.4s}
+.spin{animation:spin 14s linear infinite;transform-box:fill-box;transform-origin:center}.s2{animation-duration:9s}
+.scroll{animation:scroll 9s linear infinite}.sweep{animation:sweep 5s ease-in-out infinite}
+.busy .mascot .pupil,.busy .sweep{animation:look .6s ease-in-out infinite alternate}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes lens{50%{transform:translate(-14px,-16px)}}
+@keyframes stamp{0%,35%{opacity:0;transform:scale(2) rotate(-14deg)}45%,90%{opacity:1;transform:scale(1) rotate(-7deg)}100%{opacity:0;transform:scale(1) rotate(-7deg)}}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scroll{to{transform:translateY(-230px)}}
+@keyframes sweep{50%{transform:translate(-110px,50px)}}
+@keyframes look{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes slide{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body><main>
-<h1>Keg miners</h1>
-<p>Check a payment link or screen a name before money moves. Two open-source Telegraph miners, no language model. Every result below is a live call.</p>
-
-<section>
-<h2>Is this link safe?</h2>
-<p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then looks for imitations of Nigerian payment brands.</p>
-<form data-api="url-safe" data-param="url">
-<label for="u" hidden>Link or domain</label><input id="u" name="q" placeholder="Link or domain" required><button>Check link</button>
-</form>
-<div class="ex" data-for="u"><button>paystack-verify.com</button><button>google.com</button><button>malware.testcategory.com</button></div>
-<div class="out" aria-live="polite"></div>
-<p><small>Safe means no checked source flags it, which is not a guarantee. Pages are never opened.</small></p>
+<body>
+<header><a class="brand" href="#home"><svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true"><path d="M7 3h18q6 7 6 15t-6 15H7q-6-7-6-15T7 3Z" fill="#ffd23f" stroke="#141414" stroke-width="3"/><path d="M4 10h24M4 26h24" stroke="#141414" stroke-width="3"/></svg>Keg</a>
+<nav><a href="#home">Home</a><a href="#link">Check link</a><a href="#name">Screen name</a></nav>
+<button class="btn" data-proofs>Proofs</button></header>
+<main>
+<section class="view" id="home">
+<div class="split">
+<div><span class="eyebrow">PAYMENT SAFETY MINERS ON TELEGRAPH</span>
+<h1>Check it before you <span class="boxed">send.</span></h1>
+<p>Catch fake payment links and screen names against US sanctions before money moves. Open source, no language model, every result is a live call.</p>
+<div class="actions"><a class="btn coral" href="#link">Check a link →</a><a class="btn dark" href="#name">Screen a name</a></div></div>
+<div class="stage"><svg class="scene" viewBox="0 0 560 420" role="img" aria-label="A phisher dangles a fake payment link while Keg the barrel guard inspects it">
+<g class="spin s1"><rect x="40" y="46" width="22" height="22" rx="4" fill="#ffd23f" stroke="#141414" stroke-width="3"/></g>
+<circle class="float f2" cx="510" cy="54" r="11" fill="#ff9d8a" stroke="#141414" stroke-width="3"/>
+<path class="spin s2" d="M510 250l24 10-18 16z" fill="#141414"/>
+<rect x="24" y="368" width="512" height="16" rx="8" fill="#141414" opacity=".1"/>
+<!-- phisher -->
+<g stroke="#141414" stroke-width="4" stroke-linejoin="round">
+<path d="M40 372q6-92 72-92t72 92Z" fill="#2b2b3a"/>
+<path d="M76 246q0-58 38-58t38 58q0 42-38 42t-38-42Z" fill="#e7ddd0"/>
+<path d="M70 226q2-62 44-62t44 62q-44-16-88 0Z" fill="#141414"/>
+<path d="M78 232q36-14 72 0v18q-36 12-72 0Z" fill="#141414"/>
+<path d="M96 268q18 10 34-4" fill="none" stroke-linecap="round"/>
+</g>
+<g class="blink"><ellipse cx="99" cy="241" rx="8" ry="6" fill="#fff"/><ellipse cx="130" cy="241" rx="8" ry="6" fill="#fff"/><circle cx="102" cy="241" r="3.5" fill="#141414"/><circle cx="133" cy="241" r="3.5" fill="#141414"/></g>
+<path d="M150 330L262 92" stroke="#141414" stroke-width="8" stroke-linecap="round"/>
+<circle cx="163" cy="303" r="13" fill="#e7ddd0" stroke="#141414" stroke-width="4"/>
+<!-- line and fake link -->
+<g class="swing">
+<path d="M262 92v88" stroke="#141414" stroke-width="2.5"/>
+<path d="M262 180q0 20 -13 18t-8-14" fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(190 196)"><rect x="4" y="5" width="168" height="62" rx="12" fill="#141414"/><rect width="168" height="62" rx="12" fill="#fff" stroke="#141414" stroke-width="3"/>
+<text x="14" y="25" font-size="11" font-weight="700" fill="#b3391f">"VERIFY YOUR ACCOUNT"</text><text x="14" y="47" font-size="13" font-family="monospace" fill="#141414">paystack-verify.com</text></g>
+</g>
+<!-- keg guard -->
+<g transform="translate(356 190)"><svg class="guard mood-worry" width="160" height="180" viewBox="0 0 160 180" aria-hidden="true">
+<ellipse cx="80" cy="170" rx="54" ry="7" fill="#141414" opacity=".12"/>
+<g class="bob">
+<g stroke="#141414" stroke-width="4" stroke-linejoin="round">
+<path d="M52 150v14M108 150v14" stroke-width="9" stroke-linecap="round"/>
+<path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="#ffd23f"/>
+<path d="M31 47h98M31 137h98" fill="none" stroke-width="9"/>
+<path d="M54 53q-9 39 0 78M106 53q9 39 0 78" fill="none" stroke-width="2.5" opacity=".45"/>
+<ellipse cx="80" cy="30" rx="42" ry="9" fill="#fff1b0"/>
+</g>
+<g class="eyes"><ellipse cx="63" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><ellipse cx="97" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><circle class="pupil" cx="65" cy="84" r="5" fill="#141414"/><circle class="pupil" cx="99" cy="84" r="5" fill="#141414"/></g>
+<g fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round">
+<path class="m calm" d="M68 110q12 10 24 0"/>
+<path class="m glad" d="M64 106q16 22 32 0Z" fill="#141414"/>
+<path class="m worry" d="M66 115q7-8 14 0t14 0"/>
+<path class="m alarm" d="M71 117q9-17 18 0Z" fill="#141414"/>
+<path class="m alarm worry" d="M52 62l20 7M108 62l-20 7"/>
+</g>
+<circle cx="50" cy="101" r="6" fill="#ff9d8a"/><circle cx="110" cy="101" r="6" fill="#ff9d8a"/>
+</g></svg></g>
+<g class="lens"><circle cx="344" cy="296" r="32" fill="#bfe3ff" fill-opacity=".35" stroke="#141414" stroke-width="7"/><path d="M366 320l30 22" stroke="#141414" stroke-width="11" stroke-linecap="round"/><path d="M328 288q8-14 22-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+<g class="stamp"><rect x="322" y="112" width="174" height="48" rx="10" fill="#ff9d8a" stroke="#141414" stroke-width="4"/><text x="409" y="143" text-anchor="middle" font-size="20" font-weight="800" fill="#141414">SUSPICIOUS</text></g>
+<g class="float f1"><circle cx="228" cy="346" r="19" fill="#ffd23f" stroke="#141414" stroke-width="3"/><text x="228" y="353" text-anchor="middle" font-size="20" font-weight="800">₦</text></g>
+<g class="float f2"><circle cx="268" cy="352" r="14" fill="#ffd23f" stroke="#141414" stroke-width="3"/><text x="268" y="358" text-anchor="middle" font-size="15" font-weight="800">$</text></g>
+</svg></div>
+</div>
+<div class="cards">
+<a href="#link"><b><i style="background:var(--yellow)"></i>Fake links</b><span>Threat feeds plus lookalikes of brands like Paystack and Flutterwave.</span></a>
+<a href="#name"><b><i style="background:var(--coral)"></i>Sanctioned names</b><span>Fuzzy match against an OFAC snapshot.</span></a>
+<button type="button" data-proofs><b><i style="background:var(--mint)"></i>Proofs</b><span>Request logs and Sepolia transactions you can open.</span></button>
+</div>
 </section>
-
-<section>
-<h2>Is this name sanctioned?</h2>
-<p>Screens against a snapshot of the US OFAC SDN list, tolerating word order, small spelling differences and left-out middle names.</p>
-<form data-api="sanctions" data-param="name">
-<label for="n" hidden>Person or company name</label><input id="n" name="q" placeholder="Person or company name" maxlength="200" required><button>Screen name</button>
-</form>
-<div class="ex" data-for="n"><button>Vladimir Putin</button><button>Ada Lovelace</button></div>
-<div class="out" aria-live="polite"></div>
-<p><small>Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</small></p>
-</section>
-
-<footer>
-<p><strong>Sanctions miner:</strong> Telegraph registration 7906 · <a href="https://github.com/orjinameh/keg-sanctions-screen">source</a> · <a href="/keg-sanctions.yaml">descriptor</a></p>
-<p><strong>URL miner:</strong> <a href="https://github.com/orjinameh/keg-url-guard">source</a> · <a href="/keg-url-safe.yaml">descriptor</a></p>
-<p><a href="https://github.com/orjinameh/Keg/tree/main/logs/mcp">Telegraph MCP request logs</a> · <a href="https://sepolia.etherscan.io/address/0x3c6180964bb606d12c25D65E2CcF1E998deCC4f0">Keg escrow contract on Sepolia</a></p>
-</footer>
+<section class="view" id="link" hidden>
+<div class="split">
+<div class="card"><h2>Is this link safe?</h2><p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then looks for imitations of Nigerian payment brands.</p>
+<form data-api="url-safe" data-param="url"><input name="q" aria-label="Paste a link or domain" placeholder="Paste a link or domain" maxlength="200" required><button class="btn coral">Check link</button></form>
+<div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Pages are never opened.</p></div>
+<div class="card result"><svg class="mascot mood-calm" width="160" height="180" viewBox="0 0 160 180" aria-hidden="true">
+<ellipse cx="80" cy="170" rx="54" ry="7" fill="#141414" opacity=".12"/>
+<g class="bob">
+<g stroke="#141414" stroke-width="4" stroke-linejoin="round">
+<path d="M52 150v14M108 150v14" stroke-width="9" stroke-linecap="round"/>
+<path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="#ffd23f"/>
+<path d="M31 47h98M31 137h98" fill="none" stroke-width="9"/>
+<path d="M54 53q-9 39 0 78M106 53q9 39 0 78" fill="none" stroke-width="2.5" opacity=".45"/>
+<ellipse cx="80" cy="30" rx="42" ry="9" fill="#fff1b0"/>
+</g>
+<g class="eyes"><ellipse cx="63" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><ellipse cx="97" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><circle class="pupil" cx="65" cy="84" r="5" fill="#141414"/><circle class="pupil" cx="99" cy="84" r="5" fill="#141414"/></g>
+<g fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round">
+<path class="m calm" d="M68 110q12 10 24 0"/>
+<path class="m glad" d="M64 106q16 22 32 0Z" fill="#141414"/>
+<path class="m worry" d="M66 115q7-8 14 0t14 0"/>
+<path class="m alarm" d="M71 117q9-17 18 0Z" fill="#141414"/>
+<path class="m alarm worry" d="M52 62l20 7M108 62l-20 7"/>
+</g>
+<circle cx="50" cy="101" r="6" fill="#ff9d8a"/><circle cx="110" cy="101" r="6" fill="#ff9d8a"/>
+</g></svg><div class="out" aria-live="polite"></div></div>
+</div></section>
+<section class="view" id="name" hidden>
+<div class="split">
+<div class="card"><h2>Is this name sanctioned?</h2><p>Screens a snapshot of the US OFAC SDN list, tolerating word order, small spelling differences and left-out middle names.</p>
+<form data-api="sanctions" data-param="name"><input name="q" aria-label="Person or company name" placeholder="Person or company name" maxlength="200" required><button class="btn coral">Screen name</button></form>
+<div class="chips"><button type="button">Vladimir Putin</button><button type="button">Ada Lovelace</button></div><p class="note">Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</p></div>
+<div class="card result"><svg class="scene small" viewBox="0 0 320 280" aria-hidden="true">
+<defs><clipPath id="win"><rect x="36" y="26" width="228" height="228" rx="12"/></clipPath></defs>
+<rect x="34" y="28" width="240" height="240" rx="18" fill="#141414"/><rect x="26" y="18" width="240" height="240" rx="18" fill="#fffdf6" stroke="#141414" stroke-width="4"/>
+<g clip-path="url(#win)"><g transform="translate(38 30)"><g class="scroll"><g transform="translate(0 0)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="130" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="94" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 46)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ffd23f" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="160" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="124" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 92)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="110" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="74" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 138)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ff9d8a" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="145" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="109" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 184)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="125" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="89" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 230)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="130" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="94" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 276)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ffd23f" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="160" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="124" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 322)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="110" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="74" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 368)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ff9d8a" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="145" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="109" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 414)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="125" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="89" height="5" rx="2.5" fill="#141414" opacity=".2"/></g></g></g></g>
+<g class="sweep"><circle cx="220" cy="110" r="42" fill="#bfe3ff" fill-opacity=".4" stroke="#141414" stroke-width="8"/><path d="M250 142l36 38" stroke="#141414" stroke-width="13" stroke-linecap="round"/></g>
+</svg><div class="out" aria-live="polite"></div></div>
+</div></section>
 </main>
+<dialog><div class="top"><h2>Proofs</h2><form method="dialog" style="margin:0"><button class="btn" aria-label="Close">✕</button></form></div>
+<p>Recorded runs, each linking to its evidence.</p><article><b>Sanctions miner</b><p>SANCTIONS_SCREENING_MATCH_GENERAL</p><footer><span>REGISTERED · #7906</span><a href="/keg-sanctions.yaml" target="_blank" rel="noopener">descriptor ↗</a></footer></article><article><b>Telegraph request: sanctions</b><p>Answered by miner 5241 · $0.02</p><footer><span>1 JAN</span><a href="https://github.com/orjinameh/Keg/blob/main/logs/mcp/2027-01-01T04-04-37-360Z.json" target="_blank" rel="noopener">0xe840aa…8957 ↗</a></footer></article><article><b>Telegraph request: link</b><p>Answered by miner 7777 · $0.04</p><footer><span>1 JAN</span><a href="https://github.com/orjinameh/Keg/blob/main/logs/mcp/2027-01-01T04-00-17-930Z.json" target="_blank" rel="noopener">0x678f68…76b3 ↗</a></footer></article><article><b>Escrow lock opened</b><p>Keg receipt escrow · 0.1 test USDC</p><footer><span>SEPOLIA</span><a href="https://sepolia.etherscan.io/tx/0x621530a9c6ba82e4667fe1ab3cf1c7ecfe4aa5aa36fb05aaf221b5e897557320" target="_blank" rel="noopener">0x621530…7320 ↗</a></footer></article><article><b>Escrow contract</b><p>KegEscrow</p><footer><span>SEPOLIA</span><a href="https://sepolia.etherscan.io/address/0x3c6180964bb606d12c25D65E2CcF1E998deCC4f0" target="_blank" rel="noopener">0x3c6180…C4f0 ↗</a></footer></article></dialog>
+<footer>Testnet project · <a href="https://github.com/orjinameh/keg-url-guard">URL miner source</a> · <a href="https://github.com/orjinameh/keg-sanctions-screen">Sanctions miner source</a> · <a href="https://github.com/orjinameh/Keg">Full repo</a></footer>
 <script>
+const views = [...document.querySelectorAll(".view")];
+function route() {
+  const id = views.some((v) => v.id === location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  views.forEach((v) => (v.hidden = v.id !== id));
+  document.querySelectorAll("nav a").forEach((a) => a.hash === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route); route();
+const drawer = document.querySelector("dialog");
+document.querySelectorAll("[data-proofs]").forEach((b) => b.addEventListener("click", () => drawer.showModal()));
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
-for (const form of document.querySelectorAll("form")) {
-  const out = form.parentElement.querySelector(".out"), input = form.querySelector("input");
+for (const form of document.querySelectorAll("form[data-api]")) {
+  const section = form.closest(".view"), result = section.querySelector(".result");
+  const out = result.querySelector(".out"), input = form.querySelector("input"), mascot = result.querySelector(".mascot");
+  const mood = (m) => mascot && (mascot.setAttribute("class", "mascot mood-" + m));
   let latest = 0;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const run = ++latest, start = performance.now();
+    result.classList.add("busy"); mood("calm");
     out.replaceChildren(el("p", "Checking…"));
     try {
       const res = await fetch(`/api/${form.dataset.api}?${new URLSearchParams({ [form.dataset.param]: input.value })}`);
       const d = await res.json();
       if (run !== latest) return;
       if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
-      let label, cls;
+      let label, cls, face;
+      const tags = el("div", "", "tags");
       if (form.dataset.api === "url-safe") {
         label = d.verdict;
-        cls = { Safe: "good", Suspicious: "warn", Malicious: "bad" }[d.verdict] || "none";
+        [cls, face] = { Safe: ["good", "glad"], Suspicious: ["warn", "worry"], Malicious: ["bad", "alarm"] }[d.verdict] || ["none", "calm"];
+        for (const s of d.sources_checked || []) tags.append(el("span", s, (d.flagged_by || []).includes(s) ? "hit" : ""));
       } else {
-        label = d.matched ? "Potential match" : "No match";
-        cls = d.matched ? "bad" : "good";
+        [label, cls] = d.matched ? ["Potential match", "bad"] : ["No match", "good"];
+        tags.append(el("span", `${Number(d.entries_screened).toLocaleString()} names screened`));
+        if (d.matched) tags.append(el("span", `score ${d.match_score}`, "hit"));
       }
+      mood(face);
       const raw = document.createElement("details");
       raw.append(el("summary", "Full response"), el("pre", JSON.stringify(d, null, 2)));
-      out.replaceChildren(el("div", label, "verdict " + cls), el("p", d.summary),
-        el("small", `Answered in ${Math.round(performance.now() - start)} ms`), raw);
+      out.replaceChildren(el("div", label, "verdict " + cls), el("p", d.summary), tags,
+        el("p", `Live answer in ${Math.round(performance.now() - start)} ms`, "note"), raw);
     } catch (e) {
-      if (run === latest) out.replaceChildren(el("p", "Could not check: " + e.message));
+      if (run === latest) { mood("worry"); out.replaceChildren(el("p", "Could not check: " + e.message)); }
+    } finally {
+      if (run === latest) result.classList.remove("busy");
     }
   });
-}
-for (const group of document.querySelectorAll(".ex"))
-  group.addEventListener("click", (event) => {
+  section.querySelector(".chips").addEventListener("click", (event) => {
     if (event.target.tagName !== "BUTTON") return;
-    const input = document.getElementById(group.dataset.for);
     input.value = event.target.textContent;
-    input.form.requestSubmit();
+    form.requestSubmit();
   });
+}
 </script>
 </body></html>
