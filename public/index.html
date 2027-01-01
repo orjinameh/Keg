@@ -33,7 +33,7 @@ h2{font-size:1.9rem;line-height:1.15;margin:0 0 6px}
 .cards{display:grid;gap:18px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .cards>*,.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:20px}
 .cards>*{color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s}.cards>*:hover{transform:translateY(-4px)}
-.cards b{display:flex;gap:10px;align-items:center;font-size:1.1rem}.cards i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink)}
+.cards b{display:block;margin-top:10px;font-size:1.15rem}
 .cards span{display:block;margin-top:6px;opacity:.75}
 form{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
 input{flex:1 1 14rem;min-width:0;border:3px solid var(--ink);border-radius:14px;padding:11px 14px;background:#fff}
@@ -57,7 +57,7 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 .m{display:none}.mood-calm .calm,.mood-glad .glad,.mood-worry .worry,.mood-alarm .alarm{display:inline}
 .bob{animation:bob 3s ease-in-out infinite}.eyes,.blink{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
 .swing{animation:swing 3.6s ease-in-out infinite;transform-origin:262px 92px}
-.lens{animation:lens 3.6s ease-in-out infinite}.stamp{animation:stamp 5s infinite;transform-origin:409px 136px}
+.inspect{animation:inspect 3.6s ease-in-out infinite;transform-origin:382px 306px}.twinkle{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.late{animation-delay:-1.3s}.drift{animation:drift 8s ease-in-out infinite}.stamp{animation:stamp 5s infinite;transform-origin:409px 136px}
 .float{animation:float 3s ease-in-out infinite}.f2{animation-delay:-1.4s}
 .spin{animation:spin 14s linear infinite;transform-box:fill-box;transform-origin:center}.s2{animation-duration:9s}
 .scroll{animation:scroll 9s linear infinite}.sweep{animation:sweep 5s ease-in-out infinite}
@@ -65,12 +65,15 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes swing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
-@keyframes lens{50%{transform:translate(-14px,-16px)}}
+
 @keyframes stamp{0%,35%{opacity:0;transform:scale(2) rotate(-14deg)}45%,90%{opacity:1;transform:scale(1) rotate(-7deg)}100%{opacity:0;transform:scale(1) rotate(-7deg)}}
 @keyframes float{50%{transform:translateY(-12px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes scroll{to{transform:translateY(-230px)}}
-@keyframes sweep{50%{transform:translate(-110px,50px)}}
+@keyframes sweep{50%{transform:translate(-92px,58px)}}
+@keyframes inspect{50%{transform:rotate(20deg)}}
+@keyframes twinkle{50%{transform:scale(.45) rotate(45deg)}}
+@keyframes drift{50%{transform:translateX(22px)}}
 @keyframes look{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes slide{from{transform:translateX(100%)}}
@@ -78,7 +81,7 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 </style>
 </head>
 <body>
-<header><a class="brand" href="#home"><svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true"><path d="M7 3h18q6 7 6 15t-6 15H7q-6-7-6-15T7 3Z" fill="#ffd23f" stroke="#141414" stroke-width="3"/><path d="M4 10h24M4 26h24" stroke="#141414" stroke-width="3"/></svg>Keg</a>
+<header><a class="brand" href="#home"><svg viewBox="0 0 32 38" width="32" height="38" aria-hidden="true"><path d="M8 8h16q6 7 6 14t-6 14H8q-6-7-6-14T8 8Z" fill="#ffd23f" stroke="#141414" stroke-width="3"/><path d="M4 14h24M4 30h24" stroke="#141414" stroke-width="3"/><circle cx="12" cy="21" r="2.2"/><circle cx="20" cy="21" r="2.2"/><path d="M12 25q4 3 8 0" fill="none" stroke="#141414" stroke-width="2"/><path d="M9 9q0-8 7-8t7 8Z" fill="#2b2b3a" stroke="#141414" stroke-width="2"/></svg>Keg</a>
 <nav><a href="#home">Home</a><a href="#link">Check link</a><a href="#name">Screen name</a></nav>
 <button class="btn" data-proofs>Proofs</button></header>
 <main>
@@ -89,59 +92,77 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <p>Catch fake payment links and screen names against US sanctions before money moves. Open source, no language model, every result is a live call.</p>
 <div class="actions"><a class="btn coral" href="#link">Check a link →</a><a class="btn dark" href="#name">Screen a name</a></div></div>
 <div class="stage"><svg class="scene" viewBox="0 0 560 420" role="img" aria-label="A phisher dangles a fake payment link while Keg the barrel guard inspects it">
-<g class="spin s1"><rect x="40" y="46" width="22" height="22" rx="4" fill="#ffd23f" stroke="#141414" stroke-width="3"/></g>
-<circle class="float f2" cx="510" cy="54" r="11" fill="#ff9d8a" stroke="#141414" stroke-width="3"/>
-<path class="spin s2" d="M510 250l24 10-18 16z" fill="#141414"/>
-<rect x="24" y="368" width="512" height="16" rx="8" fill="#141414" opacity=".1"/>
-<!-- phisher -->
-<g stroke="#141414" stroke-width="4" stroke-linejoin="round">
-<path d="M40 372q6-92 72-92t72 92Z" fill="#2b2b3a"/>
-<path d="M76 246q0-58 38-58t38 58q0 42-38 42t-38-42Z" fill="#e7ddd0"/>
-<path d="M70 226q2-62 44-62t44 62q-44-16-88 0Z" fill="#141414"/>
-<path d="M78 232q36-14 72 0v18q-36 12-72 0Z" fill="#141414"/>
-<path d="M96 268q18 10 34-4" fill="none" stroke-linecap="round"/>
+<path d="M76 118C130 40 260 88 340 62s176 20 176 120-14 190-132 190H120C28 372 30 190 76 118Z" fill="#ffd23f" opacity=".2"/>
+<g fill="#141414" opacity=".16"><circle cx="54" cy="52" r="2"/><circle cx="54" cy="72" r="2"/><circle cx="54" cy="92" r="2"/><circle cx="54" cy="112" r="2"/><circle cx="74" cy="52" r="2"/><circle cx="74" cy="72" r="2"/><circle cx="74" cy="92" r="2"/><circle cx="74" cy="112" r="2"/><circle cx="94" cy="52" r="2"/><circle cx="94" cy="72" r="2"/><circle cx="94" cy="92" r="2"/><circle cx="94" cy="112" r="2"/><circle cx="114" cy="52" r="2"/><circle cx="114" cy="72" r="2"/><circle cx="114" cy="92" r="2"/><circle cx="114" cy="112" r="2"/><circle cx="134" cy="52" r="2"/><circle cx="134" cy="72" r="2"/><circle cx="134" cy="92" r="2"/><circle cx="134" cy="112" r="2"/><circle cx="154" cy="52" r="2"/><circle cx="154" cy="72" r="2"/><circle cx="154" cy="92" r="2"/><circle cx="154" cy="112" r="2"/><circle cx="174" cy="52" r="2"/><circle cx="174" cy="72" r="2"/><circle cx="174" cy="92" r="2"/><circle cx="174" cy="112" r="2"/><circle cx="194" cy="52" r="2"/><circle cx="194" cy="72" r="2"/><circle cx="194" cy="92" r="2"/><circle cx="194" cy="112" r="2"/></g>
+<g class="drift"><path d="M232 66q2-22 24-19 12-22 34-6 26-2 22 25Z" fill="#fff" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></g>
+<g transform="translate(520 92) scale(1)"><path class="twinkle " d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z" fill="#ffd23f" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></g><g transform="translate(314 122) scale(0.7)"><path class="twinkle late" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z" fill="#ffd23f" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></g><g transform="translate(46 154) scale(0.6)"><path class="twinkle late" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z" fill="#ffd23f" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></g>
+<g class="spin s1"><rect x="36" y="72" width="20" height="20" rx="5" fill="#a7e8b0" stroke="#141414" stroke-width="3"/></g>
+<circle class="float f2" cx="526" cy="232" r="10" fill="#ff9d8a" stroke="#141414" stroke-width="3"/>
+<rect x="22" y="370" width="516" height="18" rx="9" fill="#a7e8b0" stroke="#141414" stroke-width="3.5"/>
+<path d="M44 376h60M430 376h72" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#141414" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M34 370q4-100 80-100t80 100Z" fill="#3a3a52"/>
+<path d="M150 292q42 26 44 78h-36q4-46-8-78Z" fill="#2b2b3a" stroke="none"/>
+<path d="M34 370q4-100 80-100t80 100Z" fill="none"/>
+<path d="M62 262q-6-86 52-86t52 86q-12 34-52 34t-52-34Z" fill="#3a3a52"/>
+<path d="M78 244q0-52 36-52t36 52q0 40-36 40t-36-40Z" fill="#edd3b8"/>
+<path d="M73 224q3-58 41-58t41 58q-41-14-82 0Z" fill="#141414"/>
+<path d="M73 224q41-14 82 0v10q-41-12-82 0Z" fill="#ff9d8a"/>
+<path d="M79 236q35-10 70 0v17q-14 8-27-3-8-5-16 0-13 11-27 3Z" fill="#141414"/>
+<path d="M98 265q18 16 36-3q-18 4-36 3Z" fill="#fff" stroke-width="3"/>
+<path d="M98 298l-4 30M130 298l4 30" fill="none" stroke="#fffdf6" stroke-width="3.5"/>
+<path d="M92 180q6-6 14-8M100 190l2-8" fill="none" stroke="#fff" opacity=".35" stroke-width="3"/>
 </g>
-<g class="blink"><ellipse cx="99" cy="241" rx="8" ry="6" fill="#fff"/><ellipse cx="130" cy="241" rx="8" ry="6" fill="#fff"/><circle cx="102" cy="241" r="3.5" fill="#141414"/><circle cx="133" cy="241" r="3.5" fill="#141414"/></g>
-<path d="M150 330L262 92" stroke="#141414" stroke-width="8" stroke-linecap="round"/>
-<circle cx="163" cy="303" r="13" fill="#e7ddd0" stroke="#141414" stroke-width="4"/>
-<!-- line and fake link -->
+<g class="blink"><ellipse cx="99" cy="242" rx="8" ry="6" fill="#fff"/><ellipse cx="129" cy="242" rx="8" ry="6" fill="#fff"/><circle cx="102" cy="242" r="3.6" fill="#141414"/><circle cx="132" cy="242" r="3.6" fill="#141414"/></g>
+<path d="M146 342L266 92" stroke="#141414" stroke-width="10" stroke-linecap="round"/><path d="M146 342L266 92" stroke="#c9824a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="170" cy="292" r="11" fill="#fffdf6" stroke="#141414" stroke-width="4"/><circle cx="170" cy="292" r="3" fill="#141414"/>
+<path d="M132 332q10-12 22-8M146 352q24 2 24-26" fill="none" stroke="#3a3a52" stroke-width="16" stroke-linecap="round"/>
+<g fill="#edd3b8" stroke="#141414" stroke-width="3.5"><circle cx="157" cy="319" r="12"/><circle cx="172" cy="312" r="11"/></g>
 <g class="swing">
-<path d="M262 92v88" stroke="#141414" stroke-width="2.5"/>
-<path d="M262 180q0 20 -13 18t-8-14" fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
-<g transform="translate(190 196)"><rect x="4" y="5" width="168" height="62" rx="12" fill="#141414"/><rect width="168" height="62" rx="12" fill="#fff" stroke="#141414" stroke-width="3"/>
-<text x="14" y="25" font-size="11" font-weight="700" fill="#b3391f">"VERIFY YOUR ACCOUNT"</text><text x="14" y="47" font-size="13" font-family="monospace" fill="#141414">paystack-verify.com</text></g>
-</g>
-<!-- keg guard -->
-<g transform="translate(356 190)"><svg class="guard mood-worry" width="160" height="180" viewBox="0 0 160 180" aria-hidden="true">
-<ellipse cx="80" cy="170" rx="54" ry="7" fill="#141414" opacity=".12"/>
+<path d="M266 92v92" stroke="#141414" stroke-width="2.5"/>
+<g transform="translate(184 206)">
+<path d="M82-22v12q0 12-11 12t-10-12l6 5" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+<rect x="5" y="7" width="178" height="74" rx="13" fill="#141414"/><rect width="178" height="74" rx="13" fill="#fff" stroke="#141414" stroke-width="3.5"/>
+<path d="M2 23V13Q2 2 13 2h152q11 0 11 11v10Z" fill="#ff9d8a"/><path d="M0 23h178" stroke="#141414" stroke-width="3"/>
+<g fill="#fffdf6" stroke="#141414" stroke-width="2"><circle cx="14" cy="12" r="4"/><circle cx="28" cy="12" r="4"/><circle cx="42" cy="12" r="4"/></g>
+<text x="12" y="43" font-size="11" font-weight="700" fill="#b3391f">VERIFY YOUR ACCOUNT</text>
+<rect x="9" y="50" width="160" height="19" rx="9.5" fill="#f4f0e6"/><text x="17" y="64" font-size="12.5" font-family="monospace" fill="#141414">paystack-verify.com</text>
+</g></g>
+<g transform="translate(356 196)"><g class="guard mood-worry"><ellipse cx="80" cy="174" rx="56" ry="6" fill="#141414" opacity=".13"/>
 <g class="bob">
-<g stroke="#141414" stroke-width="4" stroke-linejoin="round">
-<path d="M52 150v14M108 150v14" stroke-width="9" stroke-linecap="round"/>
+<g fill="none" stroke="#141414" stroke-linecap="round"><path d="M60 148v19M100 148v19" stroke-width="9"/></g>
+<g fill="#2b2b3a" stroke="#141414" stroke-width="3" stroke-linejoin="round"><path d="M44 174q0-12 14-12h8q5 4 5 12Z"/><path d="M116 174q0-12-14-12h-8q-5 4-5 12Z"/></g>
 <path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="#ffd23f"/>
-<path d="M31 47h98M31 137h98" fill="none" stroke-width="9"/>
-<path d="M54 53q-9 39 0 78M106 53q9 39 0 78" fill="none" stroke-width="2.5" opacity=".45"/>
-<ellipse cx="80" cy="30" rx="42" ry="9" fill="#fff1b0"/>
+<path d="M120 31q19 27 19 61t-19 61h-18q16-27 16-61t-16-61Z" fill="#f2b51d"/>
+<path d="M34 60q-9 30-1 60" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<g fill="none" stroke="#141414" stroke-width="2.5" opacity=".3"><path d="M54 55q-8 37 0 76M106 55q8 37 0 76M80 140v12"/></g>
+<path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="none" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#141414" stroke-width="11"><path d="M31 46q49 10 98 0M31 138q49 10 98 0"/></g>
+<g fill="#fffdf6"><circle cx="43" cy="48" r="2.2"/><circle cx="117" cy="48" r="2.2"/><circle cx="43" cy="140" r="2.2"/><circle cx="80" cy="143" r="2.2"/><circle cx="117" cy="140" r="2.2"/></g>
+<g stroke="#141414" stroke-width="3.5" stroke-linejoin="round"><path d="M47 36q0-31 33-31t33 31q-33 8-66 0Z" fill="#2b2b3a"/><path d="M40 35q40 13 80 0l-2 9q-38 12-76 0Z" fill="#141414"/><path d="M80 13l10 4q0 12-10 16-10-4-10-16Z" fill="#a7e8b0" stroke-width="2.5"/></g>
+<path d="M56 22q5-10 16-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<g class="eyes"><g fill="#fff" stroke="#141414" stroke-width="3"><ellipse cx="63" cy="80" rx="11" ry="13"/><ellipse cx="97" cy="80" rx="11" ry="13"/></g><g class="pupil"><circle cx="65" cy="82" r="6" fill="#141414"/><circle cx="99" cy="82" r="6" fill="#141414"/><circle cx="67" cy="79" r="2.2" fill="#fff"/><circle cx="101" cy="79" r="2.2" fill="#fff"/></g></g>
+<g fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path class="m calm" d="M68 109q12 10 24 0"/>
+<g class="m glad"><path d="M62 104q18 30 36 0Z" fill="#141414"/><path d="M71 116q9-7 18 0q-9 9-18 0Z" fill="#ff9d8a" stroke="none"/></g>
+<path class="m worry" d="M66 114q7-8 14 0t14 0"/>
+<path class="m alarm" d="M70 117q10-19 20 0Z" fill="#141414"/>
+<path class="m worry" d="M51 63l19 5M109 63l-19 5"/>
+<path class="m alarm" d="M51 67l18-9M109 67l-18-9"/>
 </g>
-<g class="eyes"><ellipse cx="63" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><ellipse cx="97" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><circle class="pupil" cx="65" cy="84" r="5" fill="#141414"/><circle class="pupil" cx="99" cy="84" r="5" fill="#141414"/></g>
-<g fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round">
-<path class="m calm" d="M68 110q12 10 24 0"/>
-<path class="m glad" d="M64 106q16 22 32 0Z" fill="#141414"/>
-<path class="m worry" d="M66 115q7-8 14 0t14 0"/>
-<path class="m alarm" d="M71 117q9-17 18 0Z" fill="#141414"/>
-<path class="m alarm worry" d="M52 62l20 7M108 62l-20 7"/>
-</g>
-<circle cx="50" cy="101" r="6" fill="#ff9d8a"/><circle cx="110" cy="101" r="6" fill="#ff9d8a"/>
-</g></svg></g>
-<g class="lens"><circle cx="344" cy="296" r="32" fill="#bfe3ff" fill-opacity=".35" stroke="#141414" stroke-width="7"/><path d="M366 320l30 22" stroke="#141414" stroke-width="11" stroke-linecap="round"/><path d="M328 288q8-14 22-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
-<g class="stamp"><rect x="322" y="112" width="174" height="48" rx="10" fill="#ff9d8a" stroke="#141414" stroke-width="4"/><text x="409" y="143" text-anchor="middle" font-size="20" font-weight="800" fill="#141414">SUSPICIOUS</text></g>
-<g class="float f1"><circle cx="228" cy="346" r="19" fill="#ffd23f" stroke="#141414" stroke-width="3"/><text x="228" y="353" text-anchor="middle" font-size="20" font-weight="800">₦</text></g>
-<g class="float f2"><circle cx="268" cy="352" r="14" fill="#ffd23f" stroke="#141414" stroke-width="3"/><text x="268" y="358" text-anchor="middle" font-size="15" font-weight="800">$</text></g>
+<g fill="#ff8f7a" opacity=".75"><ellipse cx="47" cy="99" rx="7" ry="4.5"/><ellipse cx="113" cy="99" rx="7" ry="4.5"/></g>
+<path d="M136 106q20 4 14 32" fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round"/><circle cx="149" cy="139" r="10" fill="#fffdf6" stroke="#141414" stroke-width="3.5"/></g></g></g>
+<g class="inspect"><path d="M382 306q-18 6-6 32" fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round"/><circle cx="376" cy="338" r="10" fill="#fffdf6" stroke="#141414" stroke-width="3.5"/><g><path d="M356.3 326.3L376 338" stroke="#141414" stroke-width="12" stroke-linecap="round"/><path d="M362.1 332.1L376 338" stroke="#ff9d8a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="336" cy="306" r="29" fill="#bfe3ff" fill-opacity=".38" stroke="#141414" stroke-width="9"/><circle cx="336" cy="306" r="29" fill="none" stroke="#ffd23f" stroke-width="3"/>
+<path d="M320.05 301.65q3.48-11.600000000000001 15.950000000000001-13.05" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g><circle cx="376" cy="338" r="10" fill="#fffdf6" stroke="#141414" stroke-width="3.5"/></g>
+<g class="stamp"><rect x="331" y="124" width="178" height="50" rx="12" fill="#141414"/><rect x="326" y="118" width="178" height="50" rx="12" fill="#ff9d8a" stroke="#141414" stroke-width="4"/><rect x="334" y="126" width="162" height="34" rx="7" fill="none" stroke="#141414" stroke-width="2" stroke-dasharray="6 5"/><text x="415" y="151" text-anchor="middle" font-size="21" font-weight="800" fill="#141414">SUSPICIOUS</text></g>
+<g class="float f1"><circle cx="232" cy="344" r="20" fill="#141414"/><circle cx="232" cy="340" r="20" fill="#ffd23f" stroke="#141414" stroke-width="3"/><circle cx="232" cy="340" r="15" fill="none" stroke="#e0a100" stroke-width="2.5"/><text x="232" y="346.8" text-anchor="middle" font-size="20" font-weight="800" fill="#141414">₦</text></g><g class="float f2"><circle cx="276" cy="354" r="14" fill="#141414"/><circle cx="276" cy="350" r="14" fill="#ffd23f" stroke="#141414" stroke-width="3"/><circle cx="276" cy="350" r="9" fill="none" stroke="#e0a100" stroke-width="2.5"/><text x="276" y="354.76" text-anchor="middle" font-size="14" font-weight="800" fill="#141414">$</text></g>
 </svg></div>
 </div>
 <div class="cards">
-<a href="#link"><b><i style="background:var(--yellow)"></i>Fake links</b><span>Threat feeds plus lookalikes of brands like Paystack and Flutterwave.</span></a>
-<a href="#name"><b><i style="background:var(--coral)"></i>Sanctioned names</b><span>Fuzzy match against an OFAC snapshot.</span></a>
-<button type="button" data-proofs><b><i style="background:var(--mint)"></i>Proofs</b><span>Request logs and Sepolia transactions you can open.</span></button>
+<a href="#link"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="5" width="46" height="45" rx="13" fill="#141414"/><rect x="2" y="2" width="46" height="45" rx="13" fill="#ffd23f" stroke="#141414" stroke-width="3"/><g fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 28l8-8M19 22l-4 4a7 7 0 0 0 10 10l4-4M31 27l4-4a7 7 0 0 0-10-10l-4 4"/></g></svg><b>Fake links</b><span>Threat feeds plus lookalikes of brands like Paystack and Flutterwave.</span></a>
+<a href="#name"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="5" width="46" height="45" rx="13" fill="#141414"/><rect x="2" y="2" width="46" height="45" rx="13" fill="#ff9d8a" stroke="#141414" stroke-width="3"/><g fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="18" r="6" fill="#fff"/><path d="M12 36q2-11 10-11t10 11Z" fill="#fff"/><path d="M32 22l3 3 6-7"/></g></svg><b>Sanctioned names</b><span>Fuzzy match against an OFAC snapshot.</span></a>
+<button type="button" data-proofs><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="5" width="46" height="45" rx="13" fill="#141414"/><rect x="2" y="2" width="46" height="45" rx="13" fill="#a7e8b0" stroke="#141414" stroke-width="3"/><g fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 11h20v28l-5-3-5 3-5-3-5 3Z" fill="#fff"/><path d="M20 19h10M20 26h10"/></g></svg><b>Proofs</b><span>Request logs and Sepolia transactions you can open.</span></button>
 </div>
 </section>
 <section class="view" id="link" hidden>
@@ -149,37 +170,71 @@ svg text{font-family:"DM Sans",system-ui,sans-serif}
 <div class="card"><h2>Is this link safe?</h2><p>Checks OpenPhish, CERT Polska and Cloudflare security DNS, then looks for imitations of Nigerian payment brands.</p>
 <form data-api="url-safe" data-param="url"><input name="q" aria-label="Paste a link or domain" placeholder="Paste a link or domain" maxlength="200" required><button class="btn coral">Check link</button></form>
 <div class="chips"><button type="button">paystack-verify.com</button><button type="button">google.com</button><button type="button">malware.testcategory.com</button></div><p class="note">Safe means no checked source flags it, which is not a guarantee. Pages are never opened.</p></div>
-<div class="card result"><svg class="mascot mood-calm" width="160" height="180" viewBox="0 0 160 180" aria-hidden="true">
-<ellipse cx="80" cy="170" rx="54" ry="7" fill="#141414" opacity=".12"/>
+<div class="card result"><svg class="mascot mood-calm" width="160" height="180" viewBox="-8 0 176 180" aria-hidden="true"><ellipse cx="80" cy="174" rx="56" ry="6" fill="#141414" opacity=".13"/>
 <g class="bob">
-<g stroke="#141414" stroke-width="4" stroke-linejoin="round">
-<path d="M52 150v14M108 150v14" stroke-width="9" stroke-linecap="round"/>
+<g fill="none" stroke="#141414" stroke-linecap="round"><path d="M60 148v19M100 148v19" stroke-width="9"/></g>
+<g fill="#2b2b3a" stroke="#141414" stroke-width="3" stroke-linejoin="round"><path d="M44 174q0-12 14-12h8q5 4 5 12Z"/><path d="M116 174q0-12-14-12h-8q-5 4-5 12Z"/></g>
 <path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="#ffd23f"/>
-<path d="M31 47h98M31 137h98" fill="none" stroke-width="9"/>
-<path d="M54 53q-9 39 0 78M106 53q9 39 0 78" fill="none" stroke-width="2.5" opacity=".45"/>
-<ellipse cx="80" cy="30" rx="42" ry="9" fill="#fff1b0"/>
+<path d="M120 31q19 27 19 61t-19 61h-18q16-27 16-61t-16-61Z" fill="#f2b51d"/>
+<path d="M34 60q-9 30-1 60" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<g fill="none" stroke="#141414" stroke-width="2.5" opacity=".3"><path d="M54 55q-8 37 0 76M106 55q8 37 0 76M80 140v12"/></g>
+<path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="none" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#141414" stroke-width="11"><path d="M31 46q49 10 98 0M31 138q49 10 98 0"/></g>
+<g fill="#fffdf6"><circle cx="43" cy="48" r="2.2"/><circle cx="117" cy="48" r="2.2"/><circle cx="43" cy="140" r="2.2"/><circle cx="80" cy="143" r="2.2"/><circle cx="117" cy="140" r="2.2"/></g>
+<g stroke="#141414" stroke-width="3.5" stroke-linejoin="round"><path d="M47 36q0-31 33-31t33 31q-33 8-66 0Z" fill="#2b2b3a"/><path d="M40 35q40 13 80 0l-2 9q-38 12-76 0Z" fill="#141414"/><path d="M80 13l10 4q0 12-10 16-10-4-10-16Z" fill="#a7e8b0" stroke-width="2.5"/></g>
+<path d="M56 22q5-10 16-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<g class="eyes"><g fill="#fff" stroke="#141414" stroke-width="3"><ellipse cx="63" cy="80" rx="11" ry="13"/><ellipse cx="97" cy="80" rx="11" ry="13"/></g><g class="pupil"><circle cx="65" cy="82" r="6" fill="#141414"/><circle cx="99" cy="82" r="6" fill="#141414"/><circle cx="67" cy="79" r="2.2" fill="#fff"/><circle cx="101" cy="79" r="2.2" fill="#fff"/></g></g>
+<g fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path class="m calm" d="M68 109q12 10 24 0"/>
+<g class="m glad"><path d="M62 104q18 30 36 0Z" fill="#141414"/><path d="M71 116q9-7 18 0q-9 9-18 0Z" fill="#ff9d8a" stroke="none"/></g>
+<path class="m worry" d="M66 114q7-8 14 0t14 0"/>
+<path class="m alarm" d="M70 117q10-19 20 0Z" fill="#141414"/>
+<path class="m worry" d="M51 63l19 5M109 63l-19 5"/>
+<path class="m alarm" d="M51 67l18-9M109 67l-18-9"/>
 </g>
-<g class="eyes"><ellipse cx="63" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><ellipse cx="97" cy="82" rx="10" ry="12" fill="#fff" stroke="#141414" stroke-width="3"/><circle class="pupil" cx="65" cy="84" r="5" fill="#141414"/><circle class="pupil" cx="99" cy="84" r="5" fill="#141414"/></g>
-<g fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round">
-<path class="m calm" d="M68 110q12 10 24 0"/>
-<path class="m glad" d="M64 106q16 22 32 0Z" fill="#141414"/>
-<path class="m worry" d="M66 115q7-8 14 0t14 0"/>
-<path class="m alarm" d="M71 117q9-17 18 0Z" fill="#141414"/>
-<path class="m alarm worry" d="M52 62l20 7M108 62l-20 7"/>
-</g>
-<circle cx="50" cy="101" r="6" fill="#ff9d8a"/><circle cx="110" cy="101" r="6" fill="#ff9d8a"/>
-</g></svg><div class="out" aria-live="polite"></div></div>
+<g fill="#ff8f7a" opacity=".75"><ellipse cx="47" cy="99" rx="7" ry="4.5"/><ellipse cx="113" cy="99" rx="7" ry="4.5"/></g>
+<path d="M24 106q-18 8-10 30" fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round"/><circle cx="15" cy="137" r="10" fill="#fffdf6" stroke="#141414" stroke-width="3.5"/><path d="M136 106q18 8 10 30" fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round"/><circle cx="145" cy="137" r="10" fill="#fffdf6" stroke="#141414" stroke-width="3.5"/></g></svg><div class="out" aria-live="polite"></div></div>
 </div></section>
 <section class="view" id="name" hidden>
 <div class="split">
 <div class="card"><h2>Is this name sanctioned?</h2><p>Screens a snapshot of the US OFAC SDN list, tolerating word order, small spelling differences and left-out middle names.</p>
 <form data-api="sanctions" data-param="name"><input name="q" aria-label="Person or company name" placeholder="Person or company name" maxlength="200" required><button class="btn coral">Screen name</button></form>
 <div class="chips"><button type="button">Vladimir Putin</button><button type="button">Ada Lovelace</button></div><p class="note">Primary names only. Aliases and UN, EU and UK lists are not covered. A match is a lead to confirm.</p></div>
-<div class="card result"><svg class="scene small" viewBox="0 0 320 280" aria-hidden="true">
-<defs><clipPath id="win"><rect x="36" y="26" width="228" height="228" rx="12"/></clipPath></defs>
-<rect x="34" y="28" width="240" height="240" rx="18" fill="#141414"/><rect x="26" y="18" width="240" height="240" rx="18" fill="#fffdf6" stroke="#141414" stroke-width="4"/>
-<g clip-path="url(#win)"><g transform="translate(38 30)"><g class="scroll"><g transform="translate(0 0)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="130" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="94" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 46)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ffd23f" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="160" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="124" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 92)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="110" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="74" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 138)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ff9d8a" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="145" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="109" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 184)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="125" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="89" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 230)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="130" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="94" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 276)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ffd23f" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="160" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="124" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 322)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="110" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="74" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 368)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#ff9d8a" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="145" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="109" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 414)"><rect x="0" y="0" width="216" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="19" cy="17" r="8" fill="#a7e8b0" stroke="#141414" stroke-width="2"/><rect x="36" y="9" width="125" height="6" rx="3" fill="#141414" opacity=".55"/><rect x="36" y="21" width="89" height="5" rx="2.5" fill="#141414" opacity=".2"/></g></g></g></g>
-<g class="sweep"><circle cx="220" cy="110" r="42" fill="#bfe3ff" fill-opacity=".4" stroke="#141414" stroke-width="8"/><path d="M250 142l36 38" stroke="#141414" stroke-width="13" stroke-linecap="round"/></g>
+<div class="card result"><svg class="scene small" viewBox="0 0 340 280" aria-hidden="true">
+<path d="M52 44C110 2 280 10 310 80s18 176-70 184-214 14-226-70 4-120 38-150Z" fill="#ffd23f" opacity=".2"/>
+<defs><clipPath id="win"><rect x="92" y="60" width="216" height="196"/></clipPath></defs>
+<rect x="92" y="24" width="224" height="246" rx="18" fill="#141414"/><rect x="84" y="16" width="224" height="246" rx="18" fill="#fffdf6" stroke="#141414" stroke-width="4"/>
+<path d="M86 54V32q0-14 14-14h192q14 0 14 14v22Z" fill="#2b2b3a"/><text x="196" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">OFAC SDN LIST</text>
+<g clip-path="url(#win)"><g transform="translate(98 66)"><g class="scroll"><g transform="translate(0 0)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#a7e8b0" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="104" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="70" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 46)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="132" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="98" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 92)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#bfe3ff" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="92" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="58" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 138)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#ff9d8a" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="118" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="84" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 184)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#a7e8b0" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="100" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="66" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 230)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#a7e8b0" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="104" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="70" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 276)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="132" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="98" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 322)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#bfe3ff" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="92" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="58" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 368)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#ff9d8a" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="118" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="84" height="5" rx="2.5" fill="#141414" opacity=".2"/></g><g transform="translate(0 414)"><rect width="196" height="38" rx="10" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="22" cy="19" r="12" fill="#a7e8b0" stroke="#141414" stroke-width="2.5"/><circle cx="22" cy="15.5" r="4" fill="#141414"/><path d="M14.5 27q7.5-12 15 0Z" fill="#141414"/><rect x="44" y="11" width="100" height="7" rx="3.5" fill="#141414" opacity=".7"/><rect x="44" y="24" width="66" height="5" rx="2.5" fill="#141414" opacity=".2"/></g></g></g></g>
+<path d="M84 56h224" stroke="#141414" stroke-width="3.5"/>
+<g class="sweep"><path d="M284.6 146.6L312 176" stroke="#141414" stroke-width="12" stroke-linecap="round"/><path d="M292.2 154.2L312 176" stroke="#ff9d8a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="258" cy="120" r="38" fill="#bfe3ff" fill-opacity=".38" stroke="#141414" stroke-width="9"/><circle cx="258" cy="120" r="38" fill="none" stroke="#ffd23f" stroke-width="3"/>
+<path d="M237.1 114.3q4.56-15.200000000000001 20.900000000000002-17.1" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(0 142) scale(.72)"><g class="mascot mood-calm"><ellipse cx="80" cy="174" rx="56" ry="6" fill="#141414" opacity=".13"/>
+<g class="bob">
+<g fill="none" stroke="#141414" stroke-linecap="round"><path d="M60 148v19M100 148v19" stroke-width="9"/></g>
+<g fill="#2b2b3a" stroke="#141414" stroke-width="3" stroke-linejoin="round"><path d="M44 174q0-12 14-12h8q5 4 5 12Z"/><path d="M116 174q0-12-14-12h-8q-5 4-5 12Z"/></g>
+<path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="#ffd23f"/>
+<path d="M120 31q19 27 19 61t-19 61h-18q16-27 16-61t-16-61Z" fill="#f2b51d"/>
+<path d="M34 60q-9 30-1 60" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<g fill="none" stroke="#141414" stroke-width="2.5" opacity=".3"><path d="M54 55q-8 37 0 76M106 55q8 37 0 76M80 140v12"/></g>
+<path d="M38 30h84q18 28 18 62t-18 62H38q-18-28-18-62t18-62Z" fill="none" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+<g fill="none" stroke="#141414" stroke-width="11"><path d="M31 46q49 10 98 0M31 138q49 10 98 0"/></g>
+<g fill="#fffdf6"><circle cx="43" cy="48" r="2.2"/><circle cx="117" cy="48" r="2.2"/><circle cx="43" cy="140" r="2.2"/><circle cx="80" cy="143" r="2.2"/><circle cx="117" cy="140" r="2.2"/></g>
+<g stroke="#141414" stroke-width="3.5" stroke-linejoin="round"><path d="M47 36q0-31 33-31t33 31q-33 8-66 0Z" fill="#2b2b3a"/><path d="M40 35q40 13 80 0l-2 9q-38 12-76 0Z" fill="#141414"/><path d="M80 13l10 4q0 12-10 16-10-4-10-16Z" fill="#a7e8b0" stroke-width="2.5"/></g>
+<path d="M56 22q5-10 16-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+<g class="eyes"><g fill="#fff" stroke="#141414" stroke-width="3"><ellipse cx="63" cy="80" rx="11" ry="13"/><ellipse cx="97" cy="80" rx="11" ry="13"/></g><g class="pupil"><circle cx="65" cy="82" r="6" fill="#141414"/><circle cx="99" cy="82" r="6" fill="#141414"/><circle cx="67" cy="79" r="2.2" fill="#fff"/><circle cx="101" cy="79" r="2.2" fill="#fff"/></g></g>
+<g fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path class="m calm" d="M68 109q12 10 24 0"/>
+<g class="m glad"><path d="M62 104q18 30 36 0Z" fill="#141414"/><path d="M71 116q9-7 18 0q-9 9-18 0Z" fill="#ff9d8a" stroke="none"/></g>
+<path class="m worry" d="M66 114q7-8 14 0t14 0"/>
+<path class="m alarm" d="M70 117q10-19 20 0Z" fill="#141414"/>
+<path class="m worry" d="M51 63l19 5M109 63l-19 5"/>
+<path class="m alarm" d="M51 67l18-9M109 67l-18-9"/>
+</g>
+<g fill="#ff8f7a" opacity=".75"><ellipse cx="47" cy="99" rx="7" ry="4.5"/><ellipse cx="113" cy="99" rx="7" ry="4.5"/></g>
+<path d="M24 106q-18 8-10 30" fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round"/><circle cx="15" cy="137" r="10" fill="#fffdf6" stroke="#141414" stroke-width="3.5"/><path d="M136 106q20-4 20-30" fill="none" stroke="#141414" stroke-width="8" stroke-linecap="round"/><circle cx="156" cy="74" r="10" fill="#fffdf6" stroke="#141414" stroke-width="3.5"/></g></g></g>
+<g transform="translate(36 62) scale(0.9)"><path class="twinkle " d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z" fill="#ffd23f" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></g><g transform="translate(62 112) scale(0.55)"><path class="twinkle late" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z" fill="#ffd23f" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></g>
 </svg><div class="out" aria-live="polite"></div></div>
 </div></section>
 </main>
